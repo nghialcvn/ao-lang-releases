@@ -3,13 +3,13 @@ export const VERT = `
 out vec2 vN; void main(){ vN=position.xy; gl_Position=vec4(position.xy,1.,1.); }`;
 
 export const TONE = `
-vec3 tone(vec3 c){ c=c*(1.+c*.12)/(1.+c*.42); c=pow(max(c,0.),vec3(1./2.2)); float L=dot(c,vec3(.3,.6,.1)); c=mix(vec3(L),c,1.10); return mix(c,c*c*(3.-2.*c),.22); }`;
+vec3 tone(vec3 c){ c=c*(1.+c*.12)/(1.+c*.42); c=pow(max(c,0.),vec3(1./2.2)); float L=dot(c,vec3(.3,.6,.1)); c=mix(vec3(L),c,1.02); c=mix(c,c*c*(3.-2.*c),.44); return c*vec3(1.,.998,.985)+vec3(.006,.008,.012); }`;
 export const FRAG = `
 precision highp float; precision highp sampler2D;
 in vec2 vN; out vec4 o;
 uniform sampler2D tMain,tMask,tAux,tRef,tRaux,tNoise,tWave,tDepth;
 uniform vec3 uF,uR,uU,uAmb,uSun,uHz,uZen,uHor,uSunDir,uCl;
-uniform float uT,uLod,uWind,uRain,uHaze,uGlow,uExp,uCloud,uNight,uDisc,uWave,uAsp,uDen;
+uniform float uGr,uT,uLod,uWind,uRain,uHaze,uGlow,uExp,uCloud,uNight,uDisc,uWave,uAsp,uDen;
 uniform vec4 uRip[14],uFish[4]; uniform vec3 uLamp; uniform vec4 uBait;
 const float PI=3.14159265,EYE=1.95,LA0=-1.0821041,LA1=.8377580,LR=1.0821041;
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
@@ -26,7 +26,7 @@ vec3 sky(vec3 d){
   return c;
 }
 float win(vec3 d,vec3 c,vec2 s){ // ô cửa sổ sáng đèn
-  float lon=atan(d.x,d.y)-c.x, la=d.z/length(d.xy)-c.y; vec2 q=abs(vec2(lon,la))/s; return smoothstep(1.25,.75,q.x)*smoothstep(1.25,.75,q.y); }
+  float lon=atan(d.x,d.y)-c.x, la=d.z/length(d.xy)-c.y; vec2 q=abs(vec2(lon,la))/s; float k=(1.-.72*smoothstep(.13,.05,q.x))*(1.-.6*smoothstep(.12,.05,abs(q.y-.45)))*(.50+.5*exp(-dot(vec2(lon/s.x+.3,la/s.y+.25),vec2(lon/s.x+.3,la/s.y+.25))*1.1)); return .8*k*smoothstep(1.12,.86,q.x)*smoothstep(1.12,.86,q.y); }
 float lamps(vec3 d,float z){ float r=0.; // z: độ cao mắt (gương thì âm)
   r+=win(d,vec3(-.3710,(1.9-z)/28.5,0.),vec2(.0165,.0165)); r+=win(d,vec3(-.2164,(1.9-z)/27.9,0.),vec2(.0165,.0165)); return r; }
 vec3 water(vec3 d,out float dist){
@@ -70,7 +70,7 @@ void main(){
   vec3 c=mix(bg,lit,a)*uExp;
   c*=1.-.20*pow(length(vN*vec2(.72,.80)),2.6);
   c=tone(c);
-  c+=(h1(gl_FragCoord.xy+fract(uT))-.5)/200.;
+  { float L=dot(c,vec3(.3,.6,.1)); vec2 g=floor(gl_FragCoord.xy/max(1.,uGr)); c+=(h1(g+floor(uT*12.)*.37)+h1(g*1.7+floor(uT*12.)*.61)-1.)*(.030-.018*L); }  // hạt ảnh nhẹ như máy ảnh
   o=vec4(c,1.);
 }`;
 

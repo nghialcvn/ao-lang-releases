@@ -34,7 +34,7 @@ const blank=new THREE.DataTexture(new Uint8Array([0,0,0,255]),1,1); blank.needsU
 const U={}; for(const k of['tMain','tMask','tAux','tRef','tRaux','tNoise','tWave','tDepth']) U[k]={value:blank};
 for(const k of['uF','uR','uU','uAmb','uSun','uHz','uZen','uHor','uCl','uLamp']) U[k]={value:new THREE.Vector3()};
 U.uSunDir={value:new THREE.Vector3(-.72,.44,.72).normalize()}; U.uBait={value:new THREE.Vector4()};
-for(const k of['uT','uLod','uWind','uRain','uHaze','uGlow','uExp','uCloud','uNight','uDisc','uWave','uAsp','uDen']) U[k]={value:0};
+for(const k of['uGr','uT','uLod','uWind','uRain','uHaze','uGlow','uExp','uCloud','uNight','uDisc','uWave','uAsp','uDen']) U[k]={value:0};
 U.uRip={value:Array.from({length:14},()=>new THREE.Vector4())}; U.uFish={value:Array.from({length:4},()=>new THREE.Vector4())};
 nen.add(new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:VERT,fragmentShader:FRAG,uniforms:U,depthTest:false,depthWrite:false}))); nen.children[0].frustumCulled=false;
 const muaS=new THREE.Scene(); { const m=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:VERT,fragmentShader:MUA_F,uniforms:{uHz:U.uHz,uT:U.uT,uRain:U.uRain,uExp:U.uExp,uAsp:U.uAsp},transparent:true,depthTest:false,depthWrite:false})); m.frustumCulled=false; muaS.add(m); }
@@ -48,7 +48,7 @@ const ldr=new THREE.TextureLoader(), KHOANH={};
 /** nạp ảnh; nhom để khi đổi loài thì bỏ ảnh loài cũ cho nhẹ máy */
 function anhT(u,o={}){ if(KHOANH[u]) return KHOANH[u]; const t=ldr.load(u,()=>{ t.xong=true; },undefined,()=>{ delete KHOANH[u]; }); t.colorSpace=THREE.NoColorSpace; t.premultiplyAlpha=!o.dac; t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; t.anisotropy=o.ani||2; if(o.lat) t.flipY=false; return KHOANH[u]=t; }
 function mauCan(){ canLoai=CAN.find(c=>c.id===G.can); canM.uniforms.tC.value=anhT(`a/can_${G.can}.jpg`,{dac:1,lat:1,ani:8}); canM.uniforms.tX.value=anhT(`a/canx_${G.can}.jpg`,{dac:1,lat:1,ani:8}); }
-const beCan=s=>((.0168*Math.pow(1-s,1.05)+.0026)*KDAY[canLoai.id])*1.32+.0011;
+const beCan=s=>((.0168*Math.pow(1-s,1.05)+.0026)*KDAY[canLoai.id])*1.66+.0011;
 
 // ---------- ảnh tay, cá (chụp sẵn) ----------
 const phang=new THREE.PlaneGeometry(1,1,40,1);
@@ -98,8 +98,8 @@ let nhacT=0; function nhac(s,loai='',tg=2.6){ const e=$('nhac'); e.textContent=s
 function mot(k,s,tg=5){ if(G.biet[k]) return false; G.biet[k]=1; nhac(s,'',tg); luu(); return true; }
 const act=$('act'); function nut(t,c=''){ if(act.textContent!==t) act.textContent=t; act.className=c+(giu?' an':''); }
 /** lúc dìu cá, chính cái nút nói phải làm gì: Kéo hay Nhả */
-/** dây căng quá thì cần gạt đổi màu, báo đẩy lên nới dây */
-function nutDau(){ const F=S.F; S.nha=F&&(S.nha?F.T>.62:F.T>.80||(F.vot>0&&F.T>.66)); }
+/** cục phao đỏ nói phải làm gì: Kéo hay Nhả */
+function nutDau(){ const F=S.F; S.nha=F&&(S.nha?F.T>.62:F.T>.80||(F.vot>0&&F.T>.66)); const n=!!S.nha, h=n?(giu?'Nhả!<small>buông tay</small>':'Nhả<small>chờ dây dịu</small>'):giu?`Kéo<small>${Math.abs(J.a-F.h*GCA)<.36?'trúng hướng':'xoay theo cá'}</small>`:'Kéo<small>giữ vô đây</small>'; if($('nutk').innerHTML!==h) $('nutk').innerHTML=h; const g=$('gat').classList; g.toggle('gap',n&&giu); g.toggle('cho',n&&!giu); g.toggle('giu',giu); }
 const NUT={nghi:['Giữ để quăng'],ngam:['Thả tay!'],cho:['Nhấc cần','cho'],ria:['Nhấc cần','cho'],an:['Giật!','gap'],hetmoi:['Nhấc cần']}, LOI={ngam:'Vòng tới đâu, rơi tới đó',cho:'Canh cái phao',ria:'Nó rỉa, khoan giật',an:'Phao chìm rồi!',hetmoi:'Hết mồi rồi'};
 function capNut(){ const s=S.st,d=s==='dau',n=s==='nghi'; nut(...(NUT[s]||['…','cho'])); $('thanhd').classList.toggle('kin',!NUT[s]); $('gat').classList.toggle('kin',!d); san.classList.toggle('danh',d); $('nuts').classList.toggle('kin',d||s==='len'); $('khay').classList.toggle('tat',!n); $('cho_').classList.toggle('tat',n); $('ttp').textContent=LOI[s]||'';
   $('bthinh').hidden=!(s==='cho'&&G.thinh>0&&thinh.t<=0); $('bthinh').textContent=`Rắc thính (${G.thinh})`; if(s!=='ngam') act.style.setProperty('--p',0); if(d) veGat(); }
@@ -132,7 +132,7 @@ function veBang(){
   if(tabNow==='nghi'){ const chon=(a,x,c,t,i='')=>`<button class="nut phu ${c?'on':''}" data-a="${a}:${x}">${i?`<svg class="i"><use href="#i-${i}"/></svg>`:''}${t}</button>`; N.innerHTML=`<h3>Màn hình</h3><div class="gio4">${chon('huong','doc',G.huong==='doc','Màn dọc','doc')}${chon('huong','ngang',G.huong==='ngang','Màn ngang','ngang')}</div>
     <h3>Trời</h3><div class="gio4">${[['tu','Tự nhiên','nang'],['nang','Nắng','nang'],['may','Nhiều mây','may'],['mua','Mưa nhỏ','mua'],['giong','Mưa giông','set']].map(([k,t,i])=>chon('troi',k,G.troi===k,t,i)).join('')}</div>
     <h3>Ngồi nghỉ tới lúc khác</h3><div class="gio4">${[['Sáng sớm',5.5],['Trưa',11.5],['Chiều',16.6],['Hoàng hôn',17.6],['Đêm',20.2]].map(([t,h])=>`<button class="nut phu" data-a="gio:${h}">${t}</button>`).join('')}</div>
-    <h3>Cách chơi</h3><p>Vuốt màn hình để nhìn quanh. Giữ nút quăng, vòng tròn chạy ra xa, thả tay lúc nó tới chỗ muốn thả. Đang giữ mà rê ngang là đổi hướng.</p><p>Phao rung nhẹ là cá đang rỉa, chưa giật. Phao chìm hẳn, nằm ngang hoặc chạy đi thì giật liền.</p><p>Dìu cá: giữ vô lăng là kéo, buông tay là nhả dây. Con cá nhỏ chạy trên vành cho biết nó đang lao hướng nào, xoay vô lăng cho cái vạch trùng với nó thì vạch hoá xanh: dây dịu bớt, cá mau đuối, ít chui bụi. Không nắm vành cũng được, giữ tay chỗ khác rồi vuốt ngang.</p><p>Vòng cung màu là độ căng dây, tới vạch đỏ là sắp đứt. Vòng dưới là sức cá. Buông lâu quá dây chùng, cá sút lưỡi.</p>
+    <h3>Cách chơi</h3><p>Vuốt màn hình để nhìn quanh. Giữ nút quăng, vòng tròn chạy ra xa, thả tay lúc nó tới chỗ muốn thả. Đang giữ mà rê ngang là đổi hướng.</p><p>Phao rung nhẹ là cá đang rỉa, chưa giật. Phao chìm hẳn, nằm ngang hoặc chạy đi thì giật liền.</p><p>Dìu cá: giữ nút đỏ là kéo, buông tay là nhả dây. Nút hiện chữ Nhả thì buông liền. Con cá nhỏ chạy quanh vành gỗ cho biết nó đang lao hướng nào, xoay nút cho cái vạch trùng với nó thì vạch hoá xanh: dây dịu bớt, cá mau đuối, ít chui bụi. Xoay bằng cách vuốt ngang ngay trên nút, hoặc nắm vành gỗ mà xoay.</p><p>Vòng cung màu là độ căng dây, tới vạch đỏ là sắp đứt. Vòng dưới là sức cá. Buông lâu quá dây chùng, cá sút lưỡi.</p>
     <div class="dong"><button class="nut phu" data-a="tieng">${G.tieng?'Tắt tiếng':'Bật tiếng'}</button>${APP?'<button class="nut" data-a="capnhat">Kiểm tra bản mới</button>':'<button class="nut phu" data-a="toan">Toàn màn hình</button>'}<button class="nut phu" data-a="xoa">Chơi lại từ đầu</button></div><p style="font-size:13px;margin-top:16px">Tiếng mưa, sấm, chim, dế, ếch và nước là bản thu thật phát hành CC0 trên Freesound. Danh sách người thu nằm trong tệp ghi-cong.txt.${APP?` Ao Làng bản ${window.__ver||''}.`:''}</p>`; }
 }
 let xoaChac=0; $('nd').addEventListener('click',e=>{ const b=e.target.closest('[data-a]'); if(!b||b.disabled) return; const [a,x]=b.dataset.a.split(':'); const tra=g=>{ if(G.tien<g) return false; G.tien-=g; sfx.coin(); return true; };
@@ -151,11 +151,11 @@ function toan(){ const d=document.documentElement; try{ if(document.fullscreenEl
 function doiHuong(h){ G.huong=h; ic($('bxoay'),h==='doc'?'ngang':'doc'); $('bxoay').setAttribute('aria-label',h==='doc'?'Chuyển sang màn ngang':'Chuyển sang màn dọc'); giu=false; if(APP) try{ APP.huong(h); }catch{} if(document.fullscreenElement) khoaHuong(); co(); capNut(); }
 // ---------- điều khiển ----------
 let giu=false,gx=0,keo=null; const phim={};
-/** vô lăng: nằm cố định, nắm vành mà xoay (J.a là góc xoay). Chạm chỗ khác thì vuốt ngang cũng xoay. Giữ là kéo cá, buông là nhả dây. */
+/** nút dìu cá: nằm cố định, nắm vành gỗ mà xoay (J.a là góc xoay). Đè lên cục phao đỏ hay chạm chỗ khác thì vuốt ngang cũng xoay. Giữ là kéo cá, buông là nhả dây. */
 const J={id:null,a:0,cx:0,cy:0,goc:0,lx:0,vanh:false}, GMAX=2.1, GCA=1.25; // GCA: cá lao hết cỡ thì nằm lệch chừng này so với đỉnh
 const gocTay=(x,y)=>Math.atan2(x-J.cx,J.cy-y);
-function gatCho(){ const g=G.huong==='ngang'; J.cx=g?W-122:W/2; J.cy=g?H-126:H-158; J.a=0; }
-function gatDat(e,nut){ const [x,y]=pt(e),k=G.huong==='ngang'?1:1.18,d=Math.hypot(x-J.cx,y-J.cy); J.id=e.pointerId; J.vanh=!nut&&d>16*k&&d<80*k; J.goc=gocTay(x,y); J.lx=x; }
+function gatCho(){ const g=G.huong==='ngang'; J.cx=g?W-126:W/2; J.cy=g?H-130:H-172; J.a=0; }
+function gatDat(e,nut){ const [x,y]=pt(e),k=G.huong==='ngang'?1:1.14,d=Math.hypot(x-J.cx,y-J.cy); J.id=e.pointerId; J.vanh=!nut&&d>42*k&&d<92*k; J.goc=gocTay(x,y); J.lx=x; }
 function gatDi(e){ const [x,y]=pt(e); if(J.vanh){ const g=gocTay(x,y); if(Math.hypot(x-J.cx,y-J.cy)>12) J.a+=Math.atan2(Math.sin(g-J.goc),Math.cos(g-J.goc)); J.goc=g; } else { J.a+=(x-J.lx)*.020; J.lx=x; } J.a=clamp(J.a,-GMAX,GMAX); veGat(); }
 function veGat(){ $('gat').style.transform=`translate(${J.cx}px,${J.cy}px)`; $('lang').setAttribute('transform',`rotate(${(J.a*57.2958).toFixed(1)})`); }
 act.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ act.setPointerCapture(e.pointerId); }catch{} gx=pt(e)[0]; S.ax=0; bam(); if(S.st==='dau') gatDat(e,1); });
@@ -196,7 +196,7 @@ function giat(){ const p=S.t*1000/S.ca.cua, tot=p>.12&&p<.72; sfx.strike(); rung
   const hut=p>.85?.22:S.ca.l==='tre'?0:.03; if(Math.random()<hut){ matMoi(); nhacCan('Lưỡi không dính. Giật sớm hơn chút.','xau'); return; }
   const c=S.ca; S.F={khop:0,r:Math.hypot(S.E.x,S.E.y),a:Math.atan2(S.E.x,S.E.y),T:.4,suc:1,h:0,hT:Math.random()<.5?-1:1,doi:rand(.7,1.5),vot:0,votK:rand(1.4,2.6),cang:0,chung:0,keo:0,dinh:tot?1.25:1,xa:0,toi:0,nhay:null,luc:(.34+.32*Math.sqrt(c.kg))*c.f/canLoai.luc,nang:0};
   napCa(c.l); toe(S.E.x,S.E.y,.6); gon(S.E.x,S.E.y,.25); sfx.splash(.9,3); gatCho(); keo=null; doi('dau'); $('dten').textContent=tot?'Dính ngon lành':'Dính rồi';
-  mot('lang','Giữ vô lăng để kéo, xoay cho vạch trùng con cá. Căng quá thì buông tay.',7); }
+  mot('nutk','Giữ nút để kéo, xoay cho vạch trùng con cá. Nút hiện Nhả thì buông tay.',7); }
 function sut(s,mat=true){ sfx.lose(); rung([60,40,90]); if(mat) matMoi(); sfx.rit(0); caS.visible=false; nhacCan(s,'xau'); S.E.vz=3.4; }
 function danhCa(dt){ const F=S.F,c=S.ca,px=(phim.ArrowRight?1:0)-(phim.ArrowLeft?1:0); if(px) J.a=clamp(J.a+px*dt*4,-GMAX,GMAX); else if(!giu) J.a*=1-ez(dt,1.6); if(px||!giu) veGat();
   const lech=Math.abs(J.a-F.h*GCA), khop=giu?clamp((.95-lech)/.6,-1,1):0; F.khop=lerp(F.khop,khop,ez(dt,8)); F.lai=lerp(F.lai||0,clamp(J.a/GCA,-1,1),ez(dt,7)); // xoay trúng hướng cá: dây dịu, cá mau đuối, bớt chạy ngang
@@ -216,7 +216,7 @@ function danhCa(dt){ const F=S.F,c=S.ca,px=(phim.ArrowRight?1:0)-(phim.ArrowLeft
   S.E.x=lerp(S.E.x,x,ez(dt,8)); S.E.y=lerp(S.E.y,y,ez(dt,8)); S.E.z=0; if(Math.random()<dt*(1.5+luc*3)) gon(S.E.x,S.E.y,.05+.07*luc); yawT=F.a*.88;
   if(F.nhay!=null){ F.nhay+=dt/.75; if(F.nhay>=1){ F.nhay=null; caS.visible=false; toe(S.E.x,S.E.y,1); gon(S.E.x,S.E.y,.35); sfx.splash(1,F.r,F.a); } }
   if(Math.random()<dt*(.5+luc*.9)) sfx.splash(.25+.3*luc,F.r+1,F.a); sfx.rit(F.T);
-$('kim').setAttribute('transform',`rotate(${(clamp(F.T/1.1,0,1)*180-90).toFixed(1)})`); $('cs').setAttribute('stroke-dasharray',`${(F.suc*100).toFixed(1)} 200`); $('huongca').setAttribute('transform',`rotate(${(F.h*GCA*57.2958).toFixed(1)})`); if(Math.abs(F.h)>.12) $('caI').setAttribute('transform',`scale(${F.h>0?1:-1} 1)`); $('gat').classList.toggle('khop',giu&&lech<.36); $('gat').classList.toggle('gap',!!S.nha); $('gat').classList.toggle('nguy',F.cang>.05); const vt=F.cang>.05?'Buông tay ra!':S.nha?'Căng quá, buông chút':F.vot>0?'Cá lao!':F.T<.15?'Chùng dây, giữ lại':giu&&F.khop<-.2?'Xoay theo con cá':F.suc<.3?'Cá đuối rồi, kéo vô':'Đang dìu'; if($('dten').textContent!==vt&&S.t>1) $('dten').textContent=vt;
+$('kim').setAttribute('transform',`rotate(${(clamp(F.T/1.1,0,1)*180-90).toFixed(1)})`); $('cs').setAttribute('stroke-dasharray',`${(F.suc*100).toFixed(1)} 200`); $('huongca').setAttribute('transform',`rotate(${(F.h*GCA*57.2958).toFixed(1)})`); if(Math.abs(F.h)>.12) $('caI').setAttribute('transform',`scale(${F.h>0?1:-1} 1)`); $('gat').classList.toggle('khop',giu&&lech<.36); const vt=F.cang>.05?'Buông tay ra!':S.nha?'Căng quá, buông chút':F.vot>0?'Cá lao!':F.T<.15?'Chùng dây, giữ lại':giu&&F.khop<-.2?'Xoay theo con cá':F.suc<.3?'Cá đuối rồi, kéo vô':'Đang dìu'; if($('dten').textContent!==vt&&S.t>1) $('dten').textContent=vt;
   const hd=`cách bờ ${Math.max(.5,F.r-1.2).toFixed(1).replace('.',',')} m`; if($('mui').textContent!==hd) $('mui').textContent=hd; nutDau();
   if(F.r<=2.34&&F.suc<=.30){ S.tu=[S.E.x,S.E.y]; toe(S.E.x,S.E.y,1); gon(S.E.x,S.E.y,.35); sfx.splash(1.1,2); sfx.rit(0); rung([30,30,60]); napCa(c.l); doi('len'); } }
 
@@ -283,8 +283,8 @@ function troiDat(dt){ if(!mo) G.h=(G.h+dt*(G.h>19.5||G.h<4.2?.034:.021))%24; if(
   // sấm chớp: chớp dịu, cách nhau xa
   if(troi.kieu==='giong'&&troi.mua>.6&&(troi.sam-=dt)<=0){ troi.sam=rand(9,22); const xa=rand(.3,3.2); if(!itChop) troi.chop=1.05-xa*.22; sfx.sam(xa,clamp(1.15-xa*.24,.3,1)); if(xa<1) rung([0,300,120]); } troi.chop=Math.max(0,troi.chop-dt*2.4);
   let i=0; while(TROI[i+1].h<=G.h) i++; const a=TROI[i],b=TROI[i+1],t=(G.h-a.h)/(b.h-a.h),m=troi.mua, u=clamp((troi.may-.35)/.6,0,1), ch=troi.chop*(.55+.45*Math.sin(troi.chop*24)); const v=(k,n,f=1,g=null)=>{ const o=U[n].value; o.set(...a[k].map((q,j)=>lerp(q,b[k][j],t)*f)); if(g){ const l=(o.x+o.y+o.z)/3; o.lerp(_a.set(l*g[0],l*g[1],l*g[2]),Math.max(m,u*.8)*.85); } };
-  const bm=.72+.28*Math.sin(now*.045+Math.sin(now*.021)*2), sn=(1-m)**2*(1-u*.90)*(u<.7&&troi.may>.25?bm:1); v('amb','uAmb',(1-.34*m)*(1-.12*u),[.97,1,1.03]); v('sun','uSun',sn); v('hz','uHz',1-.3*m,[.96,1,1.04]); v('zen','uZen',1+.15*m,[.96,1,1.05]); v('hor','uHor',1-.35*m,[.97,1,1.03]); v('cl','uCl',1-.42*m,[.97,1,1.03]); const s=(k)=>lerp(a[k],b[k],t);
-  U.uHaze.value=s("haze")+m*.0032; U.uExp.value=s('exp')*(1+.12*m); U.uNight.value=s('night'); U.uGlow.value=s('glow'); U.uDisc.value=s('disc')*(1-m)*(1-u); U.uDen.value=clamp((U.uNight.value-.25)/.5,0,1)*.85; U.uCloud.value=clamp(troi.may+.06*Math.sin(now*.03),0,1); if(ch>0){ for(const [k,f] of[['uAmb',.55],['uHor',.32],['uCl',.6],['uHz',.25]]) U[k].value.addScalar(ch*f*(1-.45*U.uNight.value)); } U.uRain.value=m; const gio=.5+.32*Math.sin(now*.11)+.18*Math.sin(now*.37)+m*.8+u*.15; U.uWind.value=gio; U.uWave.value=.007+.013*gio;
+  const bm=.72+.28*Math.sin(now*.045+Math.sin(now*.021)*2), sn=(1-m)**2*(1-u*.90)*(u<.7&&troi.may>.25?bm:1); v('amb','uAmb',(1-.34*m)*(1-.12*u),[.97,1,1.03]); v('sun','uSun',sn); v('hz','uHz',1-.3*m,[.96,1,1.04]); v('zen','uZen',1+.15*m,[.96,1,1.05]); v('hor','uHor',(1-.35*m)*(1-.16*u),[.97,1,1.03]); v('cl','uCl',(1-.42*m)*(1-.27*u),[.97,1,1.03]); const s=(k)=>lerp(a[k],b[k],t);
+  U.uHaze.value=s("haze")+m*.0032; U.uExp.value=s('exp')*(1.05+.12*m+.17*u); U.uNight.value=s('night'); U.uGlow.value=s('glow'); U.uDisc.value=s('disc')*(1-m)*(1-u); U.uDen.value=clamp((U.uNight.value-.25)/.5,0,1)*.85; U.uCloud.value=clamp(troi.may+.06*Math.sin(now*.03),0,1); if(ch>0){ for(const [k,f] of[['uAmb',.55],['uHor',.32],['uCl',.6],['uHz',.25]]) U[k].value.addScalar(ch*f*(1-.45*U.uNight.value)); } U.uRain.value=m; const gio=.5+.32*Math.sin(now*.11)+.18*Math.sin(now*.37)+m*.8+u*.15; U.uWind.value=gio; U.uWave.value=.0038+.0088*gio;
   const e=U.uExp.value,A=U.uAmb.value,N=U.uSun.value; hemi.color.setRGB(A.x*e,A.y*e,A.z*e); hemi.groundColor.setRGB(A.x*e*.42,A.y*e*.42,A.z*e*.30); hemi.intensity=2.7; nang.color.setRGB(N.x*e,N.y*e,N.z*e); nang.intensity=1.5; const l=clamp((A.x+A.y+A.z)/3*e*1.05+.05,0,1); botM.color.setRGB(l,l,l*1.02); dayM.color.setRGB(l*.95,l*.97,l*.94); dayM.opacity=.35+.3*l;
   const hh=Math.floor(G.h),mm=Math.floor((G.h-hh)*6)*10,tx=`${hh}:${String(mm).padStart(2,'0')}`; if($('dh').textContent!==tx||troiDat.q!==troi.kieu){ troiDat.q=troi.kieu; $('dh').textContent=tx; const dem=U.uNight.value>.3,k=KIEU[troi.kieu]; $('troi').innerHTML=`<use href="#i-${troi.kieu==='nang'&&dem?'trang':k.ic}"/>`; $('tl').textContent=troi.kieu==='nang'?(dem?'trời quang':G.h<6.2?'rạng đông':G.h>17.2?'hoàng hôn':'nắng'):k.ten; }
   huong(yaw); if((troiDat.k=(troiDat.k||0)+dt)>.5){ troiDat.k=0; ambience({dem:U.uNight.value,mua:m,gio:clamp(gio,0,1.4),h:G.h}); } }
@@ -315,7 +315,7 @@ function nhin(dt){ if(!keo){ yaw+=vyaw*dt; pitch+=vpit*dt; vyaw*=Math.exp(-dt*5)
 nhin.y=yaw; nhin.p=pitch; let anhW=8192;
 
 let dprMax=Math.min(devicePixelRatio||1,2),cham=0; tl=dprMax;
-function co(){ xepSan(); rd.setPixelRatio(tl); rd.setSize(W,H,false); cam.aspect=W/H; tayC.right=W; tayC.top=H; tayC.updateProjectionMatrix(); } addEventListener('resize',co);
+function co(){ xepSan(); rd.setPixelRatio(tl); rd.setSize(W,H,false); cam.aspect=W/H; tayC.right=W; tayC.top=H; tayC.updateProjectionMatrix(); U.uGr.value=Math.max(1,tl*.75); } addEventListener('resize',co);
 let truoc=0; function khung(t){ requestAnimationFrame(khung); const ms=t-truoc; truoc=t; const dt=clamp(ms/1000,.001,.05); buoc(dt);
   if(ms<200){ if(ms>27) cham++; else cham=Math.max(0,cham-.5); if(cham>50&&tl>.9){ tl=Math.max(.9,tl*.84); cham=0; co(); } } }
 function buoc(dt){ now+=dt; U.uT.value=now%3600; if(nhacT>0&&(nhacT-=dt)<=0) $('nhac').classList.remove('hien'); luat(dt); nhin(dt); troiDat(dt); nuocDong(dt); veCan(dt); vePhao(dt); veCaLen(); veXo(dt); if(buoc.im) return; rd.clear(); rd.render(nen,nenCam); if(dangChoi){ rd.clearDepth(); rd.render(xoS,cam); rd.render(vat,cam); if(U.uRain.value>.01) rd.render(muaS,nenCam); rd.render(tayS,tayC); } }
