@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<!-- Ảnh ao, cá: tự dựng 3D rồi render riêng cho game này. Vân vỏ cây, cỏ, đất gốc: ez-tree (MIT, Daniel Greenheck). Thư viện three.js (MIT). Bàn tay gốc: WebXR generic-hand (MIT). Âm thanh: xem ghi-cong.txt. -->
+<meta charset="utf-8">
+<title>Ao Làng</title>
+<meta name="claude:search" content="Ao Làng là game câu cá góc nhìn thứ nhất bên ao quê Việt Nam: cầm cần tre, quay nhìn quanh 360 độ, giữ nút để quăng, canh phao rồi giật, dìu cá vào bờ. Có màn dọc và màn ngang, cảnh tay đeo găng móc mồi, gỡ cá, thả cá vô xô, tiếng ao thật, nắng mưa sấm chớp, mười loài cá nước ngọt, giỏ cá, chợ mua cần và mồi, sổ cá, trời đổi từ sáng tới đêm và có mưa. Fishing game, cau ca, realistic countryside pond.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:dark;--kem:#f7eed8;--mo:#d3caaf;--nen:rgba(25,29,18,.74);--vien:rgba(247,238,216,.16);--phao:#d63c2a;--rom:#ecc055;--la:#8fbf5a}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#12150e;color:var(--kem);font:500 15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--rom);outline-offset:2px}
+h1,h2,h3{font-family:Phudu,"Be Vietnam Pro",sans-serif;font-weight:800;line-height:1.05;margin:0}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+[hidden]{display:none!important}
+#san{position:absolute;left:0;top:0;overflow:hidden;transform-origin:0 0;background:#1b2017;container-type:size}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="san" class="doc">
+<canvas id="cv" aria-label="Ao cá"></canvas>
+
+<style>
+#mo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(18px,6cqmin,60px);z-index:9;background:linear-gradient(200deg,rgba(20,24,14,0) 25%,rgba(20,24,14,.82));transition:opacity .7s}#mo.dang{background:#20261a}#mo.di{opacity:0;pointer-events:none}
+#mo h1{font-size:clamp(62px,19cqmin,150px);text-shadow:0 3px 24px rgba(0,0,0,.45);letter-spacing:-.01em}#mo p{margin:8px 0 18px;max-width:36ch;font-size:16px;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#thanh{width:min(320px,70cqw);height:8px;border-radius:8px;background:rgba(247,238,216,.18);overflow:hidden}#thanh i{display:block;height:100%;width:0;background:var(--phao);transition:width .2s}#tai{margin-top:10px;font-size:14px;color:var(--mo);font-variant-numeric:tabular-nums}
+#vao{display:flex;gap:10px;flex-wrap:wrap}#vao button{display:flex;align-items:center;gap:11px;min-height:58px;padding:0 20px 0 15px;border-radius:14px;background:var(--phao);color:#fff;font-weight:700;font-size:16px;text-align:left}#vao button+button{background:rgba(247,238,216,.92);color:#272b1b}#vao small{display:block;font-size:13px;font-weight:500;opacity:.88}#vao svg{width:30px;height:30px}
+.nut{min-height:48px;padding:0 22px;border-radius:12px;background:var(--phao);color:#fff;font-weight:700;font-size:16px}.nut:active{transform:translateY(1px);filter:brightness(.92)}.nut.phu{background:rgba(247,238,216,.13);color:var(--kem)}.nut.on{background:var(--kem);color:#25291a}.nut:disabled{opacity:.42;cursor:default}
+</style>
+<div id="mo" class="dang">
+  <h1>Ao Làng</h1>
+  <p>Một cây cần tre, cái ao sau nhà, và mấy con cá khôn hơn mình tưởng.</p>
+  <div id="taibox"><div id="thanh"><i></i></div><div id="tai">Đang mở cảnh ao</div></div>
+  <div id="vao" hidden><button data-h="doc"><svg class="i"><use href="#i-doc"/></svg><span>Chơi màn dọc<small>cầm một tay là câu được</small></span></button><button data-h="ngang"><svg class="i"><use href="#i-ngang"/></svg><span>Chơi màn ngang<small>nhìn rộng cả bờ ao</small></span></button></div>
+</div>
+
+<style>
+.hud{position:absolute;z-index:3;opacity:0;transition:opacity .35s}.choi .hud{opacity:1}.choi .hud.kin,.choi.canh .hud:not(#nhac){opacity:0;pointer-events:none}
+.the{background:var(--nen);border:1px solid var(--vien);border-radius:14px}
+#tt{left:12px;top:12px;display:flex;align-items:stretch;overflow:hidden;font-variant-numeric:tabular-nums}#tt button{display:flex;align-items:center;gap:9px;padding:0 13px;min-height:46px;font-weight:600;text-align:left}#tt button+button{border-left:1px solid var(--vien)}#tt b{font-weight:700}#tt small{color:var(--mo);font-size:13px;font-weight:500}
+#nuts{right:12px;top:12px;display:flex;gap:8px}#nuts button{width:46px;height:46px;display:grid;place-items:center}
+#gio2{padding:0 13px;min-height:42px;display:flex;align-items:center;gap:8px;font-weight:600;font-variant-numeric:tabular-nums}#gio2 small{font-size:14px;color:var(--mo);font-weight:500}
+#nhac{left:50%;transform:translateX(-50%);width:max-content;max-width:min(92cqw,520px);text-align:center;padding:10px 16px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .25s;z-index:8}.choi #nhac{opacity:0}.choi #nhac.hien{opacity:1}#nhac.xau{background:rgba(110,30,18,.88)}#nhac.tot{background:rgba(60,92,30,.90)}
+/* nút chính */
+#act{border-radius:50%;background:radial-gradient(circle at 38% 30%,#ea5a45,#c93322 70%);border:4px solid rgba(247,238,216,.9);box-shadow:0 6px 22px rgba(0,0,0,.38);font-family:Phudu,sans-serif;font-weight:800;font-size:23px;line-height:1;color:#fff;display:grid;place-content:center;text-align:center;z-index:4;width:116px;height:116px}#act small{display:block;font:600 13px/1.2 "Be Vietnam Pro",sans-serif;margin-top:4px;opacity:.94}#act.an{transform:scale(.95)}#act.cho{background:radial-gradient(circle at 38% 30%,#66724a,#434c2f 70%)}#act.gap{background:var(--rom);color:#33240a;animation:rung .16s linear infinite}@keyframes rung{0%,100%{translate:-2px 0}50%{translate:2px 0}}
+#vong{width:134px;height:134px;pointer-events:none;z-index:5}#vong circle{fill:none;stroke-width:7}#vong .n{stroke:rgba(20,24,14,.5)}#vong .c{stroke:var(--rom);stroke-linecap:round;transform:rotate(-90deg);transform-origin:center}
+/* mồi */
+#bmoi{width:76px;height:86px;display:grid;justify-items:center;align-content:center;gap:0;font-size:13px;font-weight:600;line-height:1.15}#bmoi img{width:54px;height:54px;display:block}
+#khay{display:flex;gap:6px;padding:7px;z-index:6}#khay button{flex:1 1 66px;width:74px;min-height:92px;border-radius:10px;font-size:13px;line-height:1.2;font-weight:600;color:var(--mo);display:grid;justify-items:center;align-content:center}#khay img{width:56px;height:56px}#khay .on{background:var(--kem);color:#25291a}#khay .het{opacity:.42}
+#bthinh{width:76px;min-height:62px;padding:6px;font-size:13px;line-height:1.2;font-weight:600;text-align:center}
+/* dìu cá */
+#dau{display:grid;gap:7px;z-index:5}#dau .h{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600;gap:8px}#mui{color:var(--rom)}
+#cang{position:relative;height:16px;border-radius:9px;overflow:hidden;background:linear-gradient(90deg,#5d6472 0 15%,#7fae4b 15% 68%,var(--rom) 68% 86%,var(--phao) 86%)}#cang i{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #20261a}
+#suc{height:6px;border-radius:5px;background:rgba(247,238,216,.16);overflow:hidden}#suc i{display:block;height:100%;background:var(--kem)}
+#cung{width:236px;height:130px;pointer-events:none;overflow:visible}#cung path{fill:none;stroke-width:15}#cung line{stroke:#fff;stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 2px #000)}#cung .s{stroke-width:5;stroke:var(--kem)}#cung .s0{stroke-width:5;stroke:rgba(20,24,14,.55)}
+
+/* ===== MÀN DỌC: mọi thứ nằm trong tầm ngón cái, nút chính ở giữa đáy ===== */
+.doc #gio2{left:12px;top:66px}.doc #nuts{flex-direction:column}.doc #nhac{top:180px}
+.doc #act{left:50%;margin-left:-62px;bottom:34px;width:124px;height:124px}.doc #vong{left:50%;margin-left:-71px;bottom:25px;width:142px;height:142px}
+.doc #bmoi{left:calc(25% - 62px);bottom:52px}.doc #bthinh{left:calc(75% - 14px);bottom:64px}.doc #khay{left:12px;right:12px;bottom:176px}
+.doc #dau{left:0;right:0;bottom:228px;padding:0 20px}.doc #dau .h{justify-content:center;gap:14px;font-size:16px;text-shadow:0 1px 6px rgba(0,0,0,.8)}.doc #cang,.doc #suc{display:none}.doc #dau{background:none;border:0}.doc #cung{left:50%;margin-left:-118px;bottom:90px}
+/* ===== MÀN NGANG: nút chính dưới ngón cái phải, mồi bên trái ===== */
+.ngang #gio2{left:50%;top:12px;transform:translateX(-50%);min-height:46px}.ngang #nhac{top:68px}
+.ngang #act{right:22px;bottom:18px}.ngang #vong{right:13px;bottom:9px}
+.ngang #bmoi{left:14px;bottom:16px}.ngang #bthinh{left:100px;bottom:16px}.ngang #khay{left:100px;bottom:16px}
+.ngang #dau{left:50%;transform:translateX(-50%);bottom:18px;width:min(400px,calc(100cqw - 340px));padding:11px 14px 13px}.ngang #cung{display:none}
+@container (max-height:350px){.ngang #act{width:100px;height:100px;font-size:20px}.ngang #vong{width:118px;height:118px}}
+</style>
+<div class="hud the" id="tt"><button id="bgio" aria-label="Mở xô cá"><svg class="i"><use href="#i-gio"/></svg><span><b id="so">0</b> con <small id="kg">0 kg</small></span></button><button id="btien" aria-label="Ra chợ"><b id="tien">0 đ</b></button></div>
+<div class="hud the" id="gio2"><svg class="i" id="troi"></svg><span id="dh"></span><small id="tl"></small></div>
+<div class="hud" id="nuts"><button class="the" id="bxoay" aria-label="Chuyển sang màn ngang"><svg class="i"><use href="#i-ngang"/></svg></button><button class="the" id="bso" aria-label="Sổ cá"><svg class="i"><use href="#i-so"/></svg></button><button class="the" id="bnghi" aria-label="Nghỉ tay và cài đặt"><svg class="i"><use href="#i-nghi"/></svg></button></div>
+<button class="hud the" id="bmoi" aria-label="Đổi mồi"><img alt="" id="amoi"><span id="tmoi"></span></button>
+<div class="hud the kin" id="khay" role="radiogroup" aria-label="Chọn mồi"></div>
+<button class="hud the" id="bthinh" hidden></button>
+<div class="hud the kin" id="dau"><div class="h"><span id="dten">Có cá</span><span id="mui"></span></div><div id="cang"><i></i></div><div id="suc"><i></i></div></div>
+<svg class="hud kin" id="cung" viewBox="0 0 236 130"><path d="M18 118A100 100 0 0 1 218 118" pathLength="100" stroke="#5d6472" stroke-dasharray="15 200"/><path d="M18 118A100 100 0 0 1 218 118" pathLength="100" stroke="#7fae4b" stroke-dasharray="0 15 53 200"/><path d="M18 118A100 100 0 0 1 218 118" pathLength="100" stroke="#ecc055" stroke-dasharray="0 68 18 200"/><path d="M18 118A100 100 0 0 1 218 118" pathLength="100" stroke="#d63c2a" stroke-dasharray="0 86 14 200"/><path class="s0" d="M33 118A85 85 0 0 1 203 118"/><path class="s" id="cs" d="M33 118A85 85 0 0 1 203 118" pathLength="100" stroke-dasharray="100 200"/><line id="kim" x1="118" y1="42" x2="118" y2="8"/></svg>
+<svg class="hud" id="vong" viewBox="0 0 128 128"><circle class="n" cx="64" cy="64" r="60"/><circle class="c" cx="64" cy="64" r="60" stroke-dasharray="377" stroke-dashoffset="377"/></svg>
+<button class="hud" id="act">Quăng<small>giữ rồi thả</small></button>
+<div class="hud the" id="nhac" role="status" aria-live="polite"></div>
+
+<style>
+/* con cá vừa câu: cá nằm trong tay, thông tin là tấm giấy nhỏ */
+#pcard{position:absolute;z-index:10;background:#efe4c8;color:#2b2a1c;border-radius:18px;padding:15px 18px 17px;box-shadow:0 14px 44px rgba(0,0,0,.45);transition:transform .35s cubic-bezier(.2,.8,.3,1),opacity .25s}#pcard.an{opacity:0;pointer-events:none}.doc #pcard{left:12px;right:12px;bottom:14px}.doc #pcard.an{transform:translateY(40px)}.ngang #pcard{right:16px;top:50%;translate:0 -50%;width:min(330px,40cqw)}.ngang #pcard.an{transform:translateX(40px)}
+#pcard h2{font-size:32px}#pcard .so{display:flex;gap:18px;margin:8px 0 4px;font-variant-numeric:tabular-nums;flex-wrap:wrap}#pcard .so b{font:800 23px/1.1 Phudu,sans-serif;display:block;white-space:nowrap}#pcard .so span{font-size:13px;color:#6b6446}#pcard .dm{display:inline-block;background:var(--phao);color:#fff;font-weight:700;font-size:14px;border-radius:8px;padding:3px 10px;margin-bottom:6px}#pcard p{margin:4px 0 12px;font-size:14px;color:#5d573c}#pcard .h2n{display:flex;gap:9px}#pcard .nut{flex:1;padding:0 10px}#pcard .phu{background:#d9cba3;color:#2b2a1c}
+#pbang{position:absolute;inset:0;z-index:12;background:rgba(16,19,11,.55);display:grid;place-items:center;padding:12px}#bang{width:min(780px,100%);height:min(600px,100%);display:flex;flex-direction:column;background:#262b1c;border-radius:18px;overflow:hidden;box-shadow:0 18px 60px rgba(0,0,0,.5)}.doc #pbang{align-items:end;padding:0}.doc #bang{height:84cqh;border-radius:20px 20px 0 0}
+#tab{display:flex;gap:2px;padding:8px 8px 0;background:#1c2014}#tab button{flex:0 1 auto;min-height:46px;padding:0 15px;font-weight:600;border-radius:10px 10px 0 0;color:var(--mo)}#tab button.on{background:#262b1c;color:var(--kem)}#tab .x{margin-left:auto;width:46px;padding:0;display:grid;place-items:center}
+#nd{flex:1;overflow-y:auto;padding:16px;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}#nd button{touch-action:manipulation}#nd h3{font-size:21px;margin:20px 0 8px}#nd h3:first-child{margin-top:0}#nd p{margin:4px 0 12px;color:var(--mo)}
+.hang{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--vien)}.hang>div{flex:1}.hang b{font-weight:700}.hang span{display:block;font-size:14px;color:var(--mo)}.hang img{width:104px;flex:none;margin:-8px 0}.hang img.m{width:56px}.hang .nut{min-height:44px;padding:0 14px;font-size:15px;flex:none}
+.can2{width:104px;height:16px;border-radius:8px;flex:none;background-size:100% 100%;transform:none;overflow:hidden;position:relative}.can2 img{position:absolute;left:50%;top:50%;width:16px!important;height:420px;margin:0;translate:-50% -14%;transform:rotate(90deg);transform-origin:50% 14%}
+.don{background:#3a4128;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}.don>div{flex:1}.don span{color:var(--mo)}
+#socaa{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}#socaa div{background:#363d25;border-radius:14px;padding:10px 12px 12px;font-size:14px;color:var(--mo)}#socaa img{width:100%;display:block;margin:-8px 0 -10px}#socaa .kin2 img{filter:brightness(0) opacity(.42)}#socaa b{display:block;color:var(--kem);font-size:16px}
+.gio4{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.gio4 .nut{padding:0 8px;display:flex;align-items:center;justify-content:center;gap:8px}.dong{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+</style>
+<div id="pcard" class="an" role="dialog" aria-label="Con cá vừa câu"></div>
+<div id="pbang" hidden><div id="bang" role="dialog" aria-label="Bảng"><div id="tab"></div><div id="nd"></div></div></div>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-gio" viewBox="0 0 24 24"><path d="M4 10h16l-1.6 9a1.6 1.6 0 0 1-1.6 1.3H7.2A1.6 1.6 0 0 1 5.6 19zM7.5 10a4.5 4.5 0 0 1 9 0M9 13.5v3.6M12 13.5v3.6M15 13.5v3.6"/></symbol>
+<symbol id="i-so" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 4 5v13.5c3-.4 6 0 8 1.500c2-1.500 5-1.900 8-1.500V5c-3-.4-6 0-8 1.500zM12 6.500V20"/></symbol>
+<symbol id="i-loa" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></symbol>
+<symbol id="i-tat" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+<symbol id="i-nghi" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-nang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/></symbol>
+<symbol id="i-trang" viewBox="0 0 24 24"><path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z"/></symbol>
+<symbol id="i-mua" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .3-8A5 5 0 0 1 17 8a3.500 3.500 0 0 1 0 7M9 18l-1 2.500M13 18l-1 2.500M17 18l-1 2.500"/></symbol>
+<symbol id="i-may" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1 .3-8A5 5 0 0 1 17 11a3.500 3.500 0 0 1 0 7z"/></symbol>
+<symbol id="i-set" viewBox="0 0 24 24"><path d="M7 14a4 4 0 0 1 .3-8A5 5 0 0 1 17 7a3.500 3.500 0 0 1 .5 6.900M13 10l-3 5h4l-3 5.500"/></symbol>
+<symbol id="i-doc" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2.200"/><path d="M11 18.500h2"/></symbol>
+<symbol id="i-ngang" viewBox="0 0 24 24"><rect x="2.500" y="7" width="19" height="10" rx="2.200"/><path d="M18.500 11v2"/></symbol>
+</defs></svg>
+<script>window.__ver=2</script>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
