@@ -4,7 +4,7 @@ Game câu cá góc nhìn thứ nhất bên ao quê Việt Nam, chạy trên Andr
 
 ## Cài đặt
 
-Tải [AoLang.apk](https://github.com/nghialcvn/ao-lang-releases/raw/main/AoLang.apk) (bản 1.3) rồi mở file để cài. Cần Android 7 trở lên.
+Tải [AoLang.apk](https://github.com/nghialcvn/ao-lang-releases/raw/main/AoLang.apk) (bản 1.4) rồi mở file để cài. Cần Android 7 trở lên.
 Game có bản mới thì app tự tải và hỏi cập nhật, không cần cài lại. Tiền, cá và đồ đang có vẫn giữ nguyên.
 
 Thư mục `web/` là bản game mà app đọc để tự cập nhật.
