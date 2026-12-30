@@ -58,8 +58,8 @@ void main(){
   vec2 uv=vec2(lon/(2.*PI)+.5,1.-(lat-LA0)/(LA1-LA0));
   vec3 ax=textureLod(tAux,uv,max(uLod-1.,0.)+1.).rgb; float z=ax.b*ax.b*120.+.4;
   float gu=textureLod(tNoise,vec2(lon*.9-uT*.035,lat*.5),2.).r-.5;
-  float am=ax.g*uWind*(.55+2.2*max(gu,0.))*.026/z; float ph=lon*60.+lat*34.;
-  vec2 wv=vec2(sin(uT*1.7+ph)+.6*sin(uT*2.9+ph*2.3)+gu*5.,.5*sin(uT*2.1+ph*1.6))*am; wv=clamp(wv,-.0016,.0016);
+  vec3 aw=textureLod(tAux,uv,4.5).rgb; float zw=aw.b*aw.b*120.+.9; float am=aw.g*uWind*(.55+2.2*max(gu,0.))*.022/zw; float ph=lon*22.+lat*13.; // độ xa lấy bản mờ để lá không bị gãy khúc
+  vec2 wv=vec2(sin(uT*1.7+ph)+.6*sin(uT*2.9+ph*2.3)+gu*5.,.5*sin(uT*2.1+ph*1.6))*am; wv=wv/(1.+abs(wv)*420.);
   vec2 u2=uv+wv/vec2(2.*PI,LA1-LA0)*2.;
   float am_=textureLod(tMask,u2,uLod).r; vec3 m=textureLod(tMain,u2,uLod).rgb;
   // lớp ảnh nét gấp đôi cho nửa phía trước (-90..90 độ, cao -38..24 độ)
