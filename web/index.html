@@ -83,10 +83,17 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .hang{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--vien)}.hang>div{flex:1}.hang b{font-weight:700}.hang span{display:block;font-size:14px;color:var(--mo)}.hang img{width:104px;flex:none;margin:-8px 0}.hang img.m{width:56px}.hang .nut{min-height:44px;padding:0 14px;font-size:15px;flex:none}
 .can2{width:104px;height:16px;border-radius:8px;flex:none;background-size:100% 100%;transform:none;overflow:hidden;position:relative}.can2::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(255,250,235,.10),rgba(255,250,235,.22) 28%,rgba(0,0,0,.05) 55%,rgba(0,0,0,.62))}.can2 img{position:absolute;left:50%;top:50%;width:16px!important;height:420px;margin:0;translate:-50% -14%;transform:rotate(90deg);transform-origin:50% 14%}
 .don{background:#3a4128;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center}.don>div{flex:1}.don span{color:var(--mo)}
+#tab{overflow-x:auto;scrollbar-width:none}#tab::-webkit-scrollbar{display:none}#tab button{flex:none;white-space:nowrap}#tab .x{position:sticky;right:0;background:#1c2014;border-radius:0}
+.mons,.tangs{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.tangs{grid-template-columns:repeat(3,1fr)}.mon{display:flex;flex-direction:column;gap:3px;text-align:left;padding:11px 13px 12px;border-radius:12px;background:#363d25;color:var(--kem);border:1.5px solid transparent;min-height:46px}.mon b{font-size:15px}.mon span{font-size:13.5px;line-height:1.35;color:var(--mo);flex:1}.mon i{font-style:normal;font-weight:600;font-size:14px;color:var(--rom);margin-top:4px}.mon.on{border-color:var(--rom);background:#424a2c}.mon:disabled{opacity:.55}
+.noig{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}.noi{display:block;width:100%;position:relative;border-radius:16px;overflow:hidden;margin:0;text-align:left;border:2px solid transparent;aspect-ratio:2.05}.noi.on{border-color:var(--rom)}.noi img{width:100%;height:100%;object-fit:cover;display:block}.noi>span{position:absolute;inset:auto 0 0;padding:34px 14px 12px;background:linear-gradient(transparent,rgba(15,19,9,.9));color:var(--kem)}.noi b{display:block;font:800 23px/1.15 Phudu,sans-serif}.noi small{display:block;font-size:14px;line-height:1.35;margin:2px 0 4px;color:#e6dcc0}.noi i{font-style:normal;font-weight:700;font-size:14px;color:var(--rom)}
+.kl{list-style:none;margin:0;padding:0}.kl li{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--vien)}.kl em{font:800 20px/1 Phudu,sans-serif;width:26px;color:var(--mo)}.kl div{flex:1}.kl span{display:block;font-size:13.5px;color:var(--mo)}.kl strong{font-variant-numeric:tabular-nums}.kl .cu b,.kl .cu strong{color:var(--rom)}
+#socaa u{display:block;text-decoration:none;color:var(--rom);font-weight:600;font-size:13.5px}#socaa .cu{outline:1.5px solid var(--rom)}#pcard .cu{background:#8a5a12}#pcard .chup{width:100%;margin:0 0 9px;display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;color:#2b2a1c;border:1.5px solid #b9a978}
+#anhp{position:absolute;inset:0;z-index:30;background:rgba(10,13,6,.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;color:var(--kem)}#anhp[hidden]{display:none}#anhp img{flex:0 1 auto;min-height:0;max-width:100%;max-height:78%;object-fit:contain;border-radius:10px;-webkit-touch-callout:default;user-select:auto}#anhp p{margin:0;font-size:14px;text-align:center;min-height:1.3em}#anhp .dong{margin:0;justify-content:center}
 #socaa{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:12px}#socaa div{background:#363d25;border-radius:14px;padding:10px 12px 12px;font-size:14px;color:var(--mo)}#socaa img{width:100%;display:block;margin:-8px 0 -10px}#socaa .kin2 img{filter:brightness(0) opacity(.42)}#socaa b{display:block;color:var(--kem);font-size:16px}
 .gio4{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}.gio4 .nut{padding:0 8px;display:flex;align-items:center;justify-content:center;gap:8px}.dong{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
 </style>
 <div id="pcard" class="an" role="dialog" aria-label="Con cá vừa câu"></div>
+<div id="anhp" hidden><img id="anhx" alt="Ảnh khoe cá"><p id="aloi"></p><div class="dong"><button class="nut" id="aluu">Lưu về máy</button><button class="nut phu" id="agui">Gửi bạn bè</button><button class="nut phu" id="adong">Đóng</button></div></div>
 <div id="pbang" hidden><div id="bang" role="dialog" aria-label="Bảng"><div id="tab"></div><div id="nd"></div></div></div>
 </div>
 
@@ -95,6 +102,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <symbol id="i-so" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 4 5v13.5c3-.4 6 0 8 1.500c2-1.500 5-1.900 8-1.500V5c-3-.4-6 0-8 1.500zM12 6.500V20"/></symbol>
 <symbol id="i-cho" viewBox="0 0 24 24"><path d="M6 7.500h12l1 12.500H5zM9 10.500V7a3 3 0 0 1 6 0v3.500"/></symbol>
 <symbol id="i-chinh" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h8M16 17h4"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></symbol>
+<symbol id="i-anh" viewBox="0 0 24 24"><path d="M4 8.500h3.500L9 6h6l1.500 2.500H20V19H4z"/><circle cx="12" cy="13.500" r="3.400"/></symbol>
 <symbol id="i-loa" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></symbol>
 <symbol id="i-tat" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
 <symbol id="i-nghi" viewBox="0 0 24 24"><path d="M9 5v14M15 5v14"/></symbol>
@@ -107,7 +115,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <symbol id="i-doc" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2.200"/><path d="M11 18.500h2"/></symbol>
 <symbol id="i-ngang" viewBox="0 0 24 24"><rect x="2.500" y="7" width="19" height="10" rx="2.200"/><path d="M18.500 11v2"/></symbol>
 </defs></svg>
-<script>window.__ver=9</script>
+<script>window.__ver=10</script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script type="module" src="game.js"></script>
 </body>

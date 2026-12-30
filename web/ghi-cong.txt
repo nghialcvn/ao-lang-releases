@@ -42,4 +42,4 @@ Các bản thu dưới đây được người thu phát hành CC0 (không giữ
 - "Dock,Wood,Creak,Water,Laping.wav" - Filipe Chagas - http://www.freesound.org/people/Filipe%20Chagas/sounds/91912/
 
 Tiếng vung cần, dây căng, đứt dây và tiếng đàn: tạo bằng thuật toán cho game này.
-Bàn tay gốc: WebXR Input Profiles, generic-hand (MIT). Vân vỏ cây, cỏ, đất: ez-tree, Daniel Greenheck (MIT). Thư viện three.js (MIT).
+Bàn tay, cẳng tay và ảnh da: MakeHuman, http://www.makehumancommunity.org (CC0). Dáng cầm tính theo khớp ngón tay. Vân vỏ cây, cỏ, đất: ez-tree, Daniel Greenheck (MIT). Thư viện three.js (MIT).

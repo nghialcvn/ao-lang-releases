@@ -3,16 +3,16 @@
 // kieu: cách ăn mồi (ria = rỉa, nang = nâng phao, loi = lôi ngang, phut = táp mạnh)
 // moi: độ thích từng mồi, gio: độ siêng [sáng, trưa, chiều, đêm], sau: độ sâu thích, bui: thích núp lùm
 export const CA = {
-  ro_dong:   {ten:'Cá rô đồng', kg:[.04,.12,.35], gia:120,f:1.25,tough:.8, hiem:15,kieu:'ria', cua:720, moi:{trun:3,com:.6,tep:1.6,de:2.6,nhai:0},   gio:[1.3,.8,1.2,.4],sau:.25,bui:.6, goiy:'Mé lục bình, chỗ nước cạn. Khoái trùn với dế.'},
-  diec:      {ten:'Cá diếc',    kg:[.06,.22,.8],  gia:65, f:.95,tough:.8, hiem:17,kieu:'nang',cua:900, moi:{trun:2.6,com:2.4,tep:.4,de:.3,nhai:0},  gio:[1.5,.8,1.2,.6],sau:.5, bui:.2, goiy:'Sáng sớm, giữa ao. Trùn hay cơm đều ăn.'},
-  ro_phi:    {ten:'Cá rô phi',  kg:[.12,.45,1.9], gia:40, f:1.1,tough:1,  hiem:18,kieu:'ria', cua:700, moi:{trun:2,com:3,tep:1.2,de:.8,nhai:0},     gio:[1,1.4,1.1,.3],sau:.45,bui:.25,goiy:'Trưa nắng là nó ăn mạnh. Mồi cơm nguội.'},
-  that_lat:  {ten:'Cá thát lát',kg:[.1,.3,1.1],   gia:140,f:1.05,tough:.9,hiem:6, kieu:'phut',cua:640, moi:{trun:1.6,com:0,tep:3,de:1.4,nhai:.2},   gio:[.8,.3,1.1,1.8],sau:.6,bui:.35,goiy:'Chập tối tới đêm, mồi tép.'},
-  tre:       {ten:'Cá trê',     kg:[.2,.7,3.2],   gia:70, f:1.1,tough:1.35,hiem:10,kieu:'loi',cua:1050,moi:{trun:3,com:.6,tep:2,de:.8,nhai:1.2},    gio:[.6,.2,.9,2.4],sau:.65,bui:.4, goiy:'Câu đêm, thả sát đáy bùn. Trùn là nhất.'},
-  me:        {ten:'Cá mè',      kg:[.4,1.4,7],    gia:28, f:1.0,tough:1.1,hiem:9, kieu:'nang',cua:950, moi:{trun:.2,com:3,tep:0,de:0,nhai:0},       gio:[1.2,1.3,1,.4],sau:.9, bui:0,  goiy:'Chỗ sâu giữa ao, mồi cơm, có rắc thính càng tốt.'},
-  chep:      {ten:'Cá chép',    kg:[.4,1.6,9],    gia:75, f:1.18,tough:1.5,hiem:8,kieu:'nang',cua:880, moi:{trun:2.2,com:2.6,tep:.6,de:.2,nhai:0},  gio:[1.6,.7,1.4,.8],sau:.8,bui:.15,goiy:'Sáng sớm, nước sâu. Nó nâng phao lên rồi mới kéo.'},
-  chim_trang:{ten:'Cá chim trắng',kg:[.4,1.3,5.5],gia:45, f:1.4,tough:1.15,hiem:7,kieu:'phut',cua:620, moi:{trun:1,com:1.4,tep:1.5,de:2,nhai:.8},   gio:[.8,1.5,1.2,.2],sau:.7,bui:.1,goiy:'Trưa tới chiều. Táp cái rột, giật liền tay.'},
-  loc:       {ten:'Cá lóc',     kg:[.25,.9,4.8],  gia:115,f:1.32,tough:1.1,hiem:8,kieu:'phut',cua:660, moi:{trun:.5,com:0,tep:1.4,de:1.2,nhai:4},   gio:[1.3,.7,1.6,.7],sau:.3,bui:1,  goiy:'Thả nhái sát mép lục bình, bụi sen.'},
-  tram_co:   {ten:'Cá trắm cỏ', kg:[1,3,14],      gia:62, f:1.25,tough:1.75,hiem:4.5,kieu:'loi',cua:980,moi:{trun:.5,com:1.4,tep:0,de:2.6,nhai:0},  gio:[1,1,1.5,.4],sau:.85,bui:.2, goiy:'Trùm của ao. Dế mèn, chiều mát, cần phải khoẻ.'},
+  ro_dong:   {ten:'Cá rô đồng', tang:1, kg:[.04,.12,.35], gia:120,f:1.25,tough:.8, hiem:15,kieu:'ria', cua:720, moi:{trun:3,com:.6,tep:1.6,de:2.6,nhai:0},   gio:[1.3,.8,1.2,.4],sau:.25,bui:.6, goiy:'Mé lục bình, chỗ nước cạn. Khoái trùn với dế.'},
+  diec:      {ten:'Cá diếc', tang:2,    kg:[.06,.22,.8],  gia:65, f:.95,tough:.8, hiem:17,kieu:'nang',cua:900, moi:{trun:2.6,com:2.4,tep:.4,de:.3,nhai:0},  gio:[1.5,.8,1.2,.6],sau:.5, bui:.2, goiy:'Sáng sớm, giữa ao. Trùn hay cơm đều ăn.'},
+  ro_phi:    {ten:'Cá rô phi', tang:1,  kg:[.12,.45,1.9], gia:40, f:1.1,tough:1,  hiem:18,kieu:'ria', cua:700, moi:{trun:2,com:3,tep:1.2,de:.8,nhai:0},     gio:[1,1.4,1.1,.3],sau:.45,bui:.25,goiy:'Trưa nắng là nó ăn mạnh. Mồi cơm nguội.'},
+  that_lat:  {ten:'Cá thát lát', tang:1,kg:[.1,.3,1.1],   gia:140,f:1.05,tough:.9,hiem:6, kieu:'phut',cua:640, moi:{trun:1.6,com:0,tep:3,de:1.4,nhai:.2},   gio:[.8,.3,1.1,1.8],sau:.6,bui:.35,goiy:'Chập tối tới đêm, mồi tép.'},
+  tre:       {ten:'Cá trê', tang:2,     kg:[.2,.7,3.2],   gia:70, f:1.1,tough:1.35,hiem:10,kieu:'loi',cua:1050,moi:{trun:3,com:.6,tep:2,de:.8,nhai:1.2},    gio:[.6,.2,.9,2.4],sau:.65,bui:.4, goiy:'Câu đêm, thả sát đáy bùn. Trùn là nhất.'},
+  me:        {ten:'Cá mè', tang:1,      kg:[.4,1.4,7],    gia:28, f:1.0,tough:1.1,hiem:9, kieu:'nang',cua:950, moi:{trun:.2,com:3,tep:0,de:0,nhai:0},       gio:[1.2,1.3,1,.4],sau:.9, bui:0,  goiy:'Chỗ sâu giữa ao, mồi cơm, có rắc thính càng tốt.'},
+  chep:      {ten:'Cá chép', tang:2,    kg:[.4,1.6,9],    gia:75, f:1.18,tough:1.5,hiem:8,kieu:'nang',cua:880, moi:{trun:2.2,com:2.6,tep:.6,de:.2,nhai:0},  gio:[1.6,.7,1.4,.8],sau:.8,bui:.15,goiy:'Sáng sớm, nước sâu. Nó nâng phao lên rồi mới kéo.'},
+  chim_trang:{ten:'Cá chim trắng', tang:1,kg:[.4,1.3,5.5],gia:45, f:1.4,tough:1.15,hiem:7,kieu:'phut',cua:620, moi:{trun:1,com:1.4,tep:1.5,de:2,nhai:.8},   gio:[.8,1.5,1.2,.2],sau:.7,bui:.1,goiy:'Trưa tới chiều. Táp cái rột, giật liền tay.'},
+  loc:       {ten:'Cá lóc', tang:0,     kg:[.25,.9,4.8],  gia:115,f:1.32,tough:1.1,hiem:8,kieu:'phut',cua:660, moi:{trun:.5,com:0,tep:1.4,de:1.2,nhai:4},   gio:[1.3,.7,1.6,.7],sau:.3,bui:1,  goiy:'Thả nhái sát mép lục bình, bụi sen.'},
+  tram_co:   {ten:'Cá trắm cỏ', tang:1, kg:[1,3,14],      gia:62, f:1.25,tough:1.75,hiem:4.5,kieu:'loi',cua:980,moi:{trun:.5,com:1.4,tep:0,de:2.6,nhai:0},  gio:[1,1,1.5,.4],sau:.85,bui:.2, goiy:'Trùm của ao. Dế mèn, chiều mát, cần phải khoẻ.'},
 };
 export const MOI = {
   trun:{ten:'Trùn đất',gia:0,goi:0},com:{ten:'Cơm nguội',gia:0,goi:0},
@@ -25,9 +25,9 @@ export const CAN = [
   {id:'than', ten:'Cần tay carbon',gia:2400,xa:14,  luc:1.45, mau:[.20,.22,.26],  to:.7,  ta:'Khoẻ nhất chợ, với tới 14 m.',tron:1},
 ];
 export const DAY = [
-  {id:0,ten:'Cước thường',gia:0,ben:1,ta:'Cá trên 2 kg là phải dìu khéo.'},
-  {id:1,ten:'Cước 0,30',gia:160,ben:1.15,ta:'Bền hơn 15%.'},
-  {id:2,ten:'Dây dù',gia:520,ben:1.32,ta:'Bền hơn 32%.'},
+  {id:0,ten:'Cước thường',gia:0,ben:1,nhat:1,ta:'Mảnh, cá không để ý. Trên 2 kg là phải dìu khéo.'},
+  {id:1,ten:'Cước 0,30',gia:160,ben:1.15,nhat:.93,ta:'Bền hơn 15%, cá nhát hơn chút.'},
+  {id:2,ten:'Dây dù',gia:520,ben:1.32,nhat:.82,ta:'Bền hơn 32%, nhưng cá thấy dây dễ né.'},
 ];
 export const DO = {
   thinh:{ten:'Bịch thính',gia:30,ta:'Rắc quanh phao, cá kéo tới trong 90 giây.'},
@@ -53,3 +53,33 @@ export const TROI = [
 export const TAY = {"ro_dong":{"w":0.4,"mx":0.7123,"my":0.3863,"L":0.155},"diec":{"w":0.4,"mx":0.7742,"my":0.3872,"L":0.2},"ro_phi":{"w":0.4,"mx":0.843,"my":0.3883,"L":0.25},"that_lat":{"w":0.4,"mx":0.898,"my":0.3892,"L":0.29},"tre":{"w":0.468,"mx":0.9227,"my":0.4065,"L":0.36},"me":{"w":0.52,"mx":0.9229,"my":0.4165,"L":0.4},"chep":{"w":0.559,"mx":0.923,"my":0.4228,"L":0.43},"chim_trang":{"w":0.429,"mx":0.9225,"my":0.3975,"L":0.33},"loc":{"w":0.559,"mx":0.923,"my":0.4228,"L":0.43},"tram_co":{"w":0.715,"mx":0.9235,"my":0.4411,"L":0.55}};
 // Xô cá đặt bên trái chỗ ngồi
 export const XO = {"yaw":-1.3734,"pitch":-0.65073,"fov":24,"rim":[[0.06564,0.02341],[0.10771,0.03024],[0.14764,0.04028],[0.18467,0.0533],[0.21811,0.06903],[0.24736,0.08711],[0.27193,0.10717],[0.29144,0.1288],[0.30562,0.15158],[0.31433,0.17508],[0.31753,0.19885],[0.31527,0.2225],[0.3077,0.24562],[0.29506,0.26783],[0.27765,0.2888],[0.25583,0.30822],[0.23004,0.3258],[0.20072,0.34131],[0.16838,0.35454],[0.13352,0.36532],[0.0967,0.37351],[0.05846,0.37902],[0.01937,0.38179],[-0.02,0.38176],[-0.05908,0.37896],[-0.0973,0.3734],[-0.1341,0.36516],[-0.16892,0.35434],[-0.20122,0.34108],[-0.23048,0.32553],[-0.25621,0.30792],[-0.27796,0.28848],[-0.2953,0.26749],[-0.30786,0.24526],[-0.31535,0.22213],[-0.31752,0.19847],[-0.31424,0.1747],[-0.30544,0.15121],[-0.29116,0.12845],[-0.27157,0.10683],[-0.24692,0.0868],[-0.21761,0.06876],[-0.18411,0.05307],[-0.14702,0.0401],[-0.10705,0.0301],[-0.06495,0.02332],[-0.02156,0.01991],[0.02226,0.01994]],"mieng":[[0.06773,0.08992],[0.11113,0.09683],[0.15231,0.107],[0.19049,0.12018],[0.22495,0.13609],[0.25508,0.15438],[0.28036,0.17466],[0.30042,0.19653],[0.31498,0.21955],[0.32389,0.24328],[0.32712,0.26728],[0.32472,0.29115],[0.31686,0.31446],[0.30378,0.33686],[0.2858,0.358],[0.2633,0.37756],[0.23672,0.39527],[0.20652,0.41088],[0.17322,0.4242],[0.13735,0.43505],[0.09946,0.4433],[0.06013,0.44885],[0.01992,0.45162],[-0.02057,0.4516],[-0.06077,0.44878],[-0.10008,0.44319],[-0.13794,0.4349],[-0.17377,0.42401],[-0.20703,0.41065],[-0.23717,0.395],[-0.26369,0.37726],[-0.28612,0.35767],[-0.30402,0.33652],[-0.31702,0.3141],[-0.3248,0.29077],[-0.32711,0.2669],[-0.3238,0.24289],[-0.31479,0.21917],[-0.30014,0.19617],[-0.28,0.17433],[-0.25463,0.15407],[-0.22444,0.13581],[-0.18991,0.11995],[-0.15168,0.10681],[-0.11045,0.0967],[-0.06702,0.08983],[-0.02225,0.08638],[0.02297,0.0864]]};
+
+// Chỗ câu: mỗi nơi một bộ ảnh, một bộ cá (hệ số nhân độ hay gặp)
+export const CHO = {
+  ao:   {ten:'Ao quê',            dir:'a/', san:1, nha:1, net:1, mo:0,   ta:'Ao sau nhà, đủ thứ cá quen.',chao:'',ca:{}},
+  ruong:{ten:'Ruộng nước nổi',    dir:'c/ruong/',  net:1, mo:350,ta:'Đồng ngập mùa nước nổi, thốt nốt, bông điên điển. Lóc, rô, thát lát nhiều.',chao:'Coi chừng vướng gốc cỏ với hàng cọc.',ca:{loc:2.6,ro_dong:2.4,that_lat:2.6,diec:1.3,tre:1.1,me:.25,chep:.5,ro_phi:.5,chim_trang:.15,tram_co:.25}},
+  kenh: {ten:'Kênh dừa nước',     dir:'c/kenh/',   net:1, mo:900,ta:'Con kênh hai bên dừa nước, có cầu khỉ. Trê, chim trắng, chép lớn con.',chao:'Nước sâu, cá ở đây khoẻ hơn.',ca:{tre:2.4,chim_trang:2.4,chep:1.6,me:1.3,ro_phi:1.2,tram_co:1.3,loc:.8,that_lat:1.2,ro_dong:.4,diec:.5}},
+};
+export const CHUNGT = {'noise.png': 557126, 'wave.png': 438508, 'xo.jpg': 606607, 'xox.jpg': 331505};
+
+// ---- đồ câu: mỗi món được cái này thì mất cái kia
+export const LUOI = {
+  nho:{ten:'Lưỡi nhỏ số 4', gia:40, nho:1.55,to:.50,sut:.75,q:-.05,ta:'Rô, diếc ngậm gọn, ăn lẹ. Gặp con lớn dễ sút.'},
+  vua:{ten:'Lưỡi vừa số 7', gia:0,  nho:1,to:1,sut:1,q:0,ta:'Xài con nào cũng được.'},
+  to: {ten:'Lưỡi lớn số 12',gia:95, nho:.35,to:1.55,sut:1.35,q:.12,ta:'Cá nhỏ ngậm không vô. Cá lớn dính là chắc.'},
+};
+export const PHAO = {
+  ong:  {ten:'Phao thường',    gia:0,  cua:1,   nhay:1,  ta:'Phao gỗ đầu đỏ.'},
+  ngong:{ten:'Phao lông ngỗng',gia:120,cua:1.2, nhay:1.6,ta:'Nhạy, cá rỉa nhẹ cũng thấy, có thêm thời gian để giật.'},
+  den:  {ten:'Phao đèn',       gia:90, cua:1,   nhay:1,  ta:'Đầu phao sáng, câu đêm mới thấy.'},
+};
+export const TANG = [{ten:'Sát mặt',ta:'Lóc rình trên mặt'},{ten:'Lưng chừng',ta:'Rô, mè, chim, thát lát'},{ten:'Sát đáy',ta:'Trê, chép, diếc'}];
+// ---- "ông cụ": mỗi con chỉ một, phải đúng chỗ, đúng giờ, đúng trời, đúng mồi, đúng tầng nước
+export const CU = {
+  chep:      {ten:'Ông Chép Đỏ',       cho:'ao',   kg:[11,15.5], moi:['com','trun'],h:[4.6,8.6],  troi:['nang','may'],tang:2,f:.96,tough:1.6,cua:1250,mau:[1.75,.62,.30],ta:'Nghe nói có từ hồi ông ngoại đào ao. Sáng sớm trời êm, thả sát đáy chỗ sâu, mồi trùn hay cơm.'},
+  tram_co:   {ten:'Trắm Đen Đáy Ao',   cho:'ao',   kg:[16,23],   moi:['de'],        h:[15.4,18.7],troi:['may','mua'], tang:1,f:.86,tough:1.7,cua:1250,mau:[.55,.58,.62],ta:'Chiều âm u hoặc mưa lất phất, dế mèn thả lưng chừng.'},
+  loc:       {ten:'Ông Lóc Bông',      cho:'ruong',kg:[6.2,8.4], moi:['nhai'],      h:[5,9.6],    troi:['may','mua'], tang:0,f:1.18,tough:1.4,cua:950,mau:[.72,.68,.62],ta:'Buổi sáng trời mù, nhái con chạy sát mặt nước, kề đám cỏ.'},
+  that_lat:  {ten:'Bà Thát Lát Cườm',  cho:'ruong',kg:[3.3,4.8], moi:['tep'],       h:[18.2,23.6],troi:['nang','may','mua'],tang:1,f:1.25,tough:1.4,cua:950,mau:[1.05,1,.92],ta:'Lưng có hàng cườm đen. Tối mới đi ăn, chỉ khoái tép.'},
+  tre:       {ten:'Cụ Trê Vàng',      cho:'kenh', kg:[4.6,6.8], moi:['trun','nhai'],h:[19.8,28.4],troi:['mua','giong'],tang:2,f:1.2,tough:1.7,cua:1300,mau:[2.1,1.7,1.05],ta:'Đêm mưa, sát đáy bùn gốc dừa nước. Trùn hay nhái đều được.'},
+  chim_trang:{ten:'Chim Đỏ Chân Cầu',  cho:'kenh', kg:[8,11.5],  moi:['tep','com'], h:[10.4,15.2],troi:['nang'],      tang:1,f:1.12,tough:1.35,cua:850,mau:[.62,.40,.36],ta:'Trưa nắng gắt, quanh chân cầu khỉ. Táp là giật liền.'},
+};
