@@ -7,7 +7,7 @@ vec3 tone(vec3 c){ c=c*(1.+c*.12)/(1.+c*.42); c=pow(max(c,0.),vec3(1./2.2)); flo
 export const FRAG = `
 precision highp float; precision highp sampler2D;
 in vec2 vN; out vec4 o;
-uniform sampler2D tMain,tMask,tAux,tRef,tRaux,tNoise,tWave,tDepth;
+uniform sampler2D tNet,tNetM; uniform float uNet,uLodN; uniform sampler2D tMain,tMask,tAux,tRef,tRaux,tNoise,tWave,tDepth;
 uniform vec3 uF,uR,uU,uAmb,uSun,uHz,uZen,uHor,uSunDir,uCl;
 uniform float uGr,uT,uLod,uWind,uRain,uHaze,uGlow,uExp,uCloud,uNight,uDisc,uWave,uAsp,uDen;
 uniform vec4 uRip[14],uFish[4]; uniform vec3 uLamp; uniform vec4 uBait;
@@ -61,7 +61,12 @@ void main(){
   float am=ax.g*uWind*(.55+2.2*max(gu,0.))*.026/z; float ph=lon*60.+lat*34.;
   vec2 wv=vec2(sin(uT*1.7+ph)+.6*sin(uT*2.9+ph*2.3)+gu*5.,.5*sin(uT*2.1+ph*1.6))*am; wv=clamp(wv,-.0016,.0016);
   vec2 u2=uv+wv/vec2(2.*PI,LA1-LA0)*2.;
-  float a=smoothstep(.06,.94,textureLod(tMask,u2,uLod).r); vec3 m=textureLod(tMain,u2,uLod).rgb; float rr=ax.r*ax.r*6.;
+  float am_=textureLod(tMask,u2,uLod).r; vec3 m=textureLod(tMain,u2,uLod).rgb;
+  // lớp ảnh nét gấp đôi cho nửa phía trước (-90..90 độ, cao -38..24 độ)
+  vec2 un=vec2((u2.x-.5)*2.+.5,1.-(LA0+(1.-u2.y)*(LA1-LA0)+.66322512)/1.08210414); vec2 vm=min(un,1.-un);
+  float kn=uNet*smoothstep(0.,.025,vm.x)*smoothstep(0.,.06,vm.y);
+  if(kn>.001){ m=mix(m,textureLod(tNet,un,uLodN).rgb,kn); am_=mix(am_,textureLod(tNetM,un,uLodN).r,kn); }
+  float a=smoothstep(.06,.94,am_); float rr=ax.r*ax.r*6.;
   vec3 lit=m*m*(uAmb+uSun*rr);
   lit*=1.-.16*uRain; if(uDen>.01) lit+=m*m*vec3(1.,.86,.62)*uDen*1.5*exp(-dot(vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1),vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1))*1.9)*exp(-z*.085);
   if(uGlow>.01){ float g=lamps(d,EYE); lit+=vec3(1.,.55,.18)*uGlow*(g*.75+exp(-pow(length(vec2(lon+.294,d.z/length(d.xy)-.004)/vec2(.13,.05)),2.))*.045*(.3+m.r*3.)); }
@@ -70,7 +75,7 @@ void main(){
   vec3 c=mix(bg,lit,a)*uExp;
   c*=1.-.20*pow(length(vN*vec2(.72,.80)),2.6);
   c=tone(c);
-  { float L=dot(c,vec3(.3,.6,.1)); vec2 g=floor(gl_FragCoord.xy/max(1.,uGr)); c+=(h1(g+floor(uT*12.)*.37)+h1(g*1.7+floor(uT*12.)*.61)-1.)*(.030-.018*L); }  // hạt ảnh nhẹ như máy ảnh
+  { float L=dot(c,vec3(.3,.6,.1)); vec2 g=floor(gl_FragCoord.xy/max(1.,uGr)); c+=(h1(g+floor(uT*12.)*.37)+h1(g*1.7+floor(uT*12.)*.61)-1.)*(.011-.006*L); }  // hạt ảnh nhẹ như máy ảnh
   o=vec4(c,1.);
 }`;
 
