@@ -57,8 +57,8 @@ export const XO = {"yaw":-1.3734,"pitch":-0.65073,"fov":24,"rim":[[0.06564,0.023
 // Chỗ câu: mỗi nơi một bộ ảnh, một bộ cá (hệ số nhân độ hay gặp)
 export const CHO = {
   ao:   {ten:'Ao quê',            dir:'a/', san:1, nha:1, net:1, mo:0,   ta:'Ao sau nhà, đủ thứ cá quen.',chao:'',ca:{}},
-  ruong:{ten:'Ruộng nước nổi',    dir:'c/ruong/',  net:1, mo:350,ta:'Đồng ngập mùa nước nổi, thốt nốt, bông điên điển. Lóc, rô, thát lát nhiều.',chao:'Coi chừng vướng gốc cỏ với hàng cọc.',ca:{loc:2.6,ro_dong:2.4,that_lat:2.6,diec:1.3,tre:1.1,me:.25,chep:.5,ro_phi:.5,chim_trang:.15,tram_co:.25}},
-  kenh: {ten:'Kênh dừa nước',     dir:'c/kenh/',   net:1, mo:900,ta:'Con kênh hai bên dừa nước, có cầu khỉ. Trê, chim trắng, chép lớn con.',chao:'Nước sâu, cá ở đây khoẻ hơn.',ca:{tre:2.4,chim_trang:2.4,chep:1.6,me:1.3,ro_phi:1.2,tram_co:1.3,loc:.8,that_lat:1.2,ro_dong:.4,diec:.5}},
+  ruong:{ten:'Ruộng nước nổi',    dir:'c/ruong/',  san:1, net:0, mo:350,ta:'Đồng ngập mùa nước nổi, thốt nốt, bông điên điển. Lóc, rô, thát lát nhiều.',chao:'Coi chừng vướng gốc cỏ với hàng cọc.',ca:{loc:2.6,ro_dong:2.4,that_lat:2.6,diec:1.3,tre:1.1,me:.25,chep:.5,ro_phi:.5,chim_trang:.15,tram_co:.25}},
+  kenh: {ten:'Kênh dừa nước',     dir:'c/kenh/',   san:1, net:0, mo:900,ta:'Con kênh hai bên dừa nước, có cầu khỉ. Trê, chim trắng, chép lớn con.',chao:'Nước sâu, cá ở đây khoẻ hơn.',ca:{tre:2.4,chim_trang:2.4,chep:1.6,me:1.3,ro_phi:1.2,tram_co:1.3,loc:.8,that_lat:1.2,ro_dong:.4,diec:.5}},
 };
 export const CHUNGT = {'noise.png': 557126, 'wave.png': 438508, 'xo.jpg': 606607, 'xox.jpg': 331505};
 

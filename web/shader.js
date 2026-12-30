@@ -118,9 +118,11 @@ void main(){ vec3 m=texture(tC,v).rgb; m*=m; vec3 x=texture(tX,v).rgb; vec3 T=no
   c+=bo*(uAmb*vec3(.95,1.,1.08)*smoothstep(-.25+.2*bo,.75,R.y)*F*2.2+uSun*pow(max(dot(N,Hh),0.),s)*(.04+.10*bo)*step(.0,nl)*min(1.,nl*6.)+vec3(1.,.86,.62)*uDen*dv*.07);
   o=vec4(tone(c*uExp),1.); }`;
 // ảnh tay, cá, xô: chụp dưới trời sáng, đổi sáng theo giờ
-export const ANH_V = `out vec2 v; uniform vec4 uBe; uniform float uBx; void main(){ v=uv; vec3 p=position; float q=p.x+.5-uBx; float b=q>0.?uBe.x*q*q*1.9:uBe.y*q*q*2.2; p.y+=b*uBe.z; p.x-=sign(q)*abs(b)*.25; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
-export const ANH_F = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D t; uniform vec3 uAmb,uSun; uniform float uExp,uDen,uA; uniform vec4 uO; uniform vec3 uMau; ${TONE}
-void main(){ vec4 x=texture(t,uO.xy+v*uO.zw); if(x.a*uA<.004) discard; x.rgb/=max(x.a,.004); vec3 m=pow(x.rgb,vec3(2.2))*uMau; vec3 l=(uAmb+uSun*.42)*uExp/1.68+vec3(1.,.88,.68)*uDen*.62; vec3 c=m*l; c=c/(1.+max(l-1.,0.)*.35*c); o=vec4(pow(c,vec3(1./2.2)),x.a*uA); }`;
+export const ANH_V = `out vec2 v; out vec3 vW; uniform vec4 uBe; uniform float uBx; void main(){ v=uv; vec3 p=position; float q=p.x+.5-uBx; float b=q>0.?uBe.x*q*q*1.9:uBe.y*q*q*2.2; p.y+=b*uBe.z; p.x-=sign(q)*abs(b)*.25; vW=(modelMatrix*vec4(p,1.)).xyz; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
+export const ANH_F = `precision highp float; in vec2 v; in vec3 vW; out vec4 o; uniform sampler2D t,tMask,tAux; uniform float uChe; uniform vec3 uAmb,uSun; uniform float uExp,uDen,uA; uniform vec4 uO; uniform vec3 uMau; ${TONE}
+void main(){ vec4 x=texture(t,uO.xy+v*uO.zw); if(x.a*uA<.004) discard;
+  if(uChe>.5){ // thú ở xa hơn cọc, bụi, xuồng thì bị che khuất
+    vec3 D=vec3(vW.x,-vW.z,vW.y-1.95); float l=length(D); vec2 q=vec2(atan(D.x,D.y)/6.2831853+.5,1.-(asin(D.z/l)+1.0821041)/1.9198622); float b=textureLod(tAux,q,1.).b; x*=1.-smoothstep(.2,.8,textureLod(tMask,q,0.).r)*step(b*b*120.+.75,l); if(x.a<.004) discard; } x.rgb/=max(x.a,.004); vec3 m=pow(x.rgb,vec3(2.2))*uMau; vec3 l=(uAmb+uSun*.42)*uExp/1.68+vec3(1.,.88,.68)*uDen*.62; vec3 c=m*l; c=c/(1.+max(l-1.,0.)*.35*c); o=vec4(pow(c,vec3(1./2.2)),x.a*uA); }`;
 export const XO_V = `in vec2 tv; out vec2 v; void main(){ v=tv; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`;
 export const XO_F = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D t,tx; uniform vec3 uAmb,uSun; uniform float uExp,uDen,uT,uGon,uRain,uHaze; uniform vec3 uHz; uniform vec4 uE; uniform vec4 uC; ${TONE}
 void main(){ vec2 u=v; vec2 q=v-uC.xy; float r=length(vec2(q.x*uE.x+q.y*uE.y,q.x*uE.z+q.y*uE.w)); float n=smoothstep(.97,.86,r); if(n>0.) u+=n*(vec2(sin(r*26.-uT*9.),cos(r*22.-uT*8.))*.0016*uGon+vec2(sin(uT*1.3+v.y*60.),cos(uT*1.1+v.x*50.))*.0012);

@@ -58,7 +58,7 @@ const beCan=s=>((.0168*Math.pow(1-s,1.05)+.0026)*KDAY[canLoai.id])*1.66+.0011;
 
 // ---------- ảnh tay, cá (chụp sẵn) ----------
 const phang=new THREE.PlaneGeometry(1,1,40,1);
-function anhM(cha,thu=0){ const u={t:{value:blank},uA:{value:1},uO:{value:new THREE.Vector4(0,0,1,1)},uBe:{value:new THREE.Vector4()},uBx:{value:.5},uMau:{value:new THREE.Vector3(1,1,1)}}; const m=new THREE.Mesh(phang,mat(ANH_V,ANH_F,u)); m.frustumCulled=false; m.visible=false; m.renderOrder=thu; m.u=u; cha.add(m); return m; }
+function anhM(cha,thu=0){ const u={t:{value:blank},uA:{value:1},uO:{value:new THREE.Vector4(0,0,1,1)},uBe:{value:new THREE.Vector4()},uBx:{value:.5},uMau:{value:new THREE.Vector3(1,1,1)},uChe:{value:0}}; const m=new THREE.Mesh(phang,mat(ANH_V,ANH_F,u)); m.frustumCulled=false; m.visible=false; m.renderOrder=thu; m.u=u; cha.add(m); return m; }
 const caS=anhM(vat,3), cam1=anhM(tayS,2), tayT=anhM(tayS,1), moiS=anhM(tayS,3), tayP=anhM(tayS,4), caR=anhM(tayS,5);
 /** đặt ảnh trong khung chơi: (x,y) là tâm, tính bằng px từ góc trên trái */
 function dat(m,t,x,y,w,h,g=0,a=1){ m.visible=a>.004&&t.xong; m.u.t.value=t; m.position.set(x,H-y,0); m.scale.set(w,h,1); m.rotation.z=g; m.u.uA.value=a; }
@@ -122,12 +122,12 @@ $('bthinh').onclick=()=>{ if(S.st!=='cho'||!G.thinh) return; G.thinh--; thinh.x=
 function donMoi(){ const ks=Object.keys(CA).filter(k=>k!=='tram_co'||G.so.tram_co), l=ks[Math.floor(Math.random()*ks.length)],c=CA[l],n=c.kg[1]>1?1:Math.floor(rand(2,4)); G.don={l,n,nguoi:NGUOI[Math.floor(Math.random()*NGUOI.length)],thuong:Math.round((c.gia*c.kg[1]*n*1.5+35+240/c.hiem)/5)*5}; }
 if(!G.don) G.don={l:'diec',n:2,nguoi:'Bà Tư',thuong:80};
 const anh=l=>`ca/s_${l}.webp`, giaCa=c=>Math.max(1,CA[c.l].gia*c.kg*(c.cu?2.2:1)*(c.kg>CA[c.l].kg[1]*2?1.25:1));
-let tabNow='gio'; function bang(t){ if(!['nghi','cho','hetmoi'].includes(S.st)) return; mo=true; tabNow=t; $('pbang').hidden=false; veBang(); $('nd').scrollTop=0; sfx.tap(); }
+let tabNow='gio'; function bang(t){ if(!['nghi','cho','hetmoi'].includes(S.st)) return; mo=true; tabNow=t; $('pbang').hidden=false; veBang(); $('nd').scrollTop=0; { const o=document.querySelector('#tab .on'),T=$('tab'); if(o) T.scrollLeft=o.offsetLeft-(T.clientWidth-46-o.offsetWidth)/2; } sfx.tap(); }
 function dong(){ mo=false; $('pbang').hidden=true; veHud(); capNut(); luu(); }
 $('pbang').addEventListener('pointerdown',e=>{ if(e.target.id==='pbang') dong(); });
-$('tab').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.x) return dong(); tabNow=b.dataset.t; sfx.tap(); veBang(); $('nd').scrollTop=0; });
+$('tab').addEventListener('click',e=>{ const b=e.target.closest('button'); if(!b) return; if(b.dataset.x) return dong(); tabNow=b.dataset.t; sfx.tap(); veBang(); $('nd').scrollTop=0; { const o=document.querySelector('#tab .on'),T=$('tab'); if(o) T.scrollLeft=o.offsetLeft-(T.clientWidth-46-o.offsetWidth)/2; } });
 function veBang(){
-  $('tab').innerHTML=[['gio','Xô cá'],['do','Đồ câu'],['cho','Chợ'],...(CHOS.length>1?[['di','Đi chỗ khác']]:[]),['so','Sổ cá'],['nghi','Cài đặt']].map(([k,n])=>`<button data-t="${k}" class="${k===tabNow?'on':''}">${n}</button>`).join('')+'<button class="x" data-x="1" aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button>';
+  $('tab').innerHTML=[['gio','Xô cá'],['do','Đồ câu'],['cho','Chợ'],...(CHOS.length>1?[['di','Chỗ câu']]:[]),['so','Sổ cá'],['nghi','Cài đặt']].map(([k,n])=>`<button data-t="${k}" class="${k===tabNow?'on':''}">${n}</button>`).join('')+'<button class="x" data-x="1" aria-label="Đóng"><svg class="i"><use href="#i-x"/></svg></button>';
   const N=$('nd');
   if(tabNow==='gio'){ const d=G.don,co=G.gio.filter(c=>c.l===d.l).length, tong=G.gio.reduce((a,c)=>a+giaCa(c),0);
     N.innerHTML=`<div class="don"><div><b>${d.nguoi} cần ${d.n} con ${CA[d.l].ten.toLowerCase()} để ${MON[d.l]}</b><br><span>Trả ${tienStr(d.thuong)}. Trong xô có ${Math.min(co,d.n)}/${d.n} con.</span></div><button class="nut" data-a="giao" ${co>=d.n?'':'disabled'}>Giao</button></div>
@@ -407,4 +407,4 @@ $('vao').addEventListener('click',e=>{ const b=e.target.closest('[data-h]'); if(
 window.__back=()=>{ if(!$('anhp').hidden){ $('anhp').hidden=true; return 1; } if(mo){ dong(); return 1; } if(dangChoi&&CANH.includes(S.st)&&S.st!=='tay'){ boQua(); return 1; } return 0; };
 window.__pause=a=>{ tha(); luu(); amNghi(!!a); };
 document.addEventListener('visibilitychange',()=>amNghi(document.hidden));
-if(location.hash==='#thu') window.__t={G,S,U,get thu(){return thu;},CU,TIP,tamGiay,chupAnh,doiCho,troi,buoc,luat,bam,thaNut,boQua,J,mauCan,doiTroi,doiHuong,napCa,set yaw(v){yaw=v;},set pitch(v){pitch=v;},get yaw(){return yaw;},get pitch(){return pitch;},get giu(){return giu;},CA,chonCa,nuoc,bui,coc,bang,dong,doi,danhCa,KHOANH,anhT,caX,XO};
+if(location.hash==='#thu') window.__t={G,S,U,nuoc,bui,coc,get thu(){return thu;},CU,TIP,tamGiay,chupAnh,doiCho,troi,buoc,luat,bam,thaNut,boQua,J,mauCan,doiTroi,doiHuong,napCa,set yaw(v){yaw=v;},set pitch(v){pitch=v;},get yaw(){return yaw;},get pitch(){return pitch;},get giu(){return giu;},CA,chonCa,nuoc,bui,coc,bang,dong,doi,danhCa,KHOANH,anhT,caX,XO};

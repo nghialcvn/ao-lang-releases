@@ -4,17 +4,19 @@ const AW=2080, AH=1416, O=(x,y,w,h)=>[x/AW,1-(y+h)/AH,w/AW,h/AH];
 const VIT=[0,1].map(r=>Array.from({length:8},(_,i)=>O(i*260,r*208,260,208))), COD=Array.from({length:4},(_,i)=>O(i*300,416,300,400)), CC=[O(1200,416,300,240),O(1500,416,300,240),O(1200,656,300,240),O(1500,656,300,240)], COB=Array.from({length:8},(_,i)=>O((i%5)*360,i<5?896:1156,360,i<5?260:260));
 const R=(a,b)=>a+Math.random()*(b-a), cl=(v,a,b)=>v<a?a:v>b?b:v;
 export function taoThu(g){ const {vat,anhM,anhT,ban,gon,toe,sfx}=g; const T=()=>anhT('a/thu.webp');
-  const tam=(thu=-3)=>{ const m=anhM(vat,thu); return m; };
+  const tam=(thu=-3)=>{ const m=anhM(vat,thu); m.u.uChe.value=1; return m; };
   const dat=(m,o,x,y,z,w,h,lat=1,a=1,goc=0)=>{ const t=T(); m.visible=!!t.xong&&a>.01; if(!m.visible) return; m.u.t.value=t; m.u.uO.value.set(lat<0?o[0]+o[2]:o[0],o[1],lat<0?-o[2]:o[2],o[3]); m.position.set(x,z,-y); m.scale.set(w,h,1); m.rotation.set(0,-Math.atan2(x,y),goc,'YXZ'); m.u.uA.value=a; };
   const xa=(x,y)=>Math.hypot(x,y), thoang=(x,y,r=.9)=>{ for(const [a,b] of[[0,0],[r,0],[-r,0],[0,r],[0,-r]]) if(!ban.nuoc(x+a,y+b)||ban.bui(x+a,y+b)||ban.coc(x+a,y+b)) return false; return true; };
   const timNuoc=(r0,r1,g=.9,r=.9)=>{ for(let i=0;i<60;i++){ const a=R(-g,g),d=R(r0,r1),x=Math.sin(a)*d,y=Math.cos(a)*d; if(thoang(x,y,r)) return [x,y]; } return null; };
+  const thong=(x,y,u,v)=>{ const n=Math.ceil(xa(u-x,v-y)/.45); for(let i=1;i<=n;i++) if(!thoang(x+(u-x)*i/n,y+(v-y)*i/n,.55)) return false; return true; };
+  const timDich=(x,y)=>{ for(let i=0;i<14;i++){ const p=timNuoc(6.5,16,.9,.8); if(p&&xa(p[0]-x,p[1]-y)>1.5&&thong(x,y,p[0],p[1])) return p; } return null; };
   // ---- vịt: con đầu đàn chọn chỗ bơi, mấy con sau lẽo đẽo theo
   const VT=Array.from({length:4},(_,i)=>({m:tam(-3),b:tam(-4),x:0,y:0,h:0,v:0,p:R(0,9),nau:i===2||i===3?1:0,g:0,hut:0})), dan={dich:null,cho:0,hien:0};
   function vit(dt,now,dem,mua){ const muon=dem<.35&&mua<.6?1:0; dan.hien=cl(dan.hien+(muon?dt:-dt)*.5,0,1);
-    if(!dan.dich){ const p=timNuoc(9,16); if(!p){ VT.forEach(c=>c.m.visible=c.b.visible=false); return; } dan.dich=timNuoc(7,16)||p; VT.forEach((c,i)=>{ c.x=p[0]-i*.55; c.y=p[1]+i*.25; c.h=R(-3,3); }); }
-    const L=VT[0]; dan.cho-=dt; if(xa(L.x-dan.dich[0],L.y-dan.dich[1])<.8||dan.cho<0){ dan.dich=timNuoc(6.5,16)||dan.dich; dan.cho=R(14,34); dan.nghi=R(2,7); } dan.nghi=Math.max(0,(dan.nghi||0)-dt);
+    if(!dan.dich){ const p=timNuoc(8,16,.7,1.9)||timNuoc(8,16,.9,1.2); if(!p){ VT.forEach(c=>c.m.visible=c.b.visible=false); return; } dan.dich=timDich(p[0],p[1])||p; VT.forEach((c,i)=>{ c.x=p[0]-i*.55; c.y=p[1]+i*.25; c.h=R(-3,3); }); }
+    const L=VT[0]; dan.cho-=dt; if(xa(L.x-dan.dich[0],L.y-dan.dich[1])<.8||dan.cho<0){ dan.dich=timDich(L.x,L.y)||[L.x,L.y]; dan.cho=R(14,34); dan.nghi=R(2,7); } dan.nghi=Math.max(0,(dan.nghi||0)-dt);
     VT.forEach((c,i)=>{ const q=i?VT[i-1]:null, tx=q?q.x-Math.cos(q.h)*.62+(i%2?.18:-.18)*Math.sin(q.h):dan.dich[0], ty=q?q.y-Math.sin(q.h)*.62-(i%2?.18:-.18)*Math.cos(q.h):dan.dich[1]; const d=xa(tx-c.x,ty-c.y); let muc=i?cl((d-.10)*.8,0,.55):dan.nghi>0?0:.26; let w=Math.atan2(ty-c.y,tx-c.x);
-      const nx=c.x+Math.cos(c.h)*.9,ny=c.y+Math.sin(c.h)*.9; if(!thoang(nx,ny,.3)){ w=Math.atan2(11-c.y,0-c.x); muc=Math.max(muc,.16); } const e=Math.atan2(Math.sin(w-c.h),Math.cos(w-c.h)); if(muc>.03) c.h+=cl(e,-1,1)*dt*1.5; else c.h+=Math.sin(now*.3+c.p)*dt*.10; c.v+=(muc-c.v)*(1-Math.exp(-dt*1.6)); c.x+=Math.cos(c.h)*c.v*dt; c.y+=Math.sin(c.h)*c.v*dt;
+      const ro=(g,l)=>thoang(c.x+Math.cos(g)*l,c.y+Math.sin(g)*l,.3); if(muc>.03&&!ro(c.h,.8)){ for(const g of[.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.1]) if(ro(w+g,.8)){ w+=g; break; } muc=Math.min(muc,.14); } const e=Math.atan2(Math.sin(w-c.h),Math.cos(w-c.h)); if(muc>.03) c.h+=cl(e,-1,1)*dt*1.5; else c.h+=Math.sin(now*.3+c.p)*dt*.10; c.v+=(muc-c.v)*(1-Math.exp(-dt*1.6)); { const px=c.x+Math.cos(c.h)*c.v*dt,py=c.y+Math.sin(c.h)*c.v*dt; if(thoang(px,py,.25)||!thoang(c.x,c.y,.25)){ c.x=px; c.y=py; } else c.v*=.8; }
       c.g-=dt*(c.v*2.2+.10); if(c.g<0&&dan.hien>.5){ c.g=1; gon(c.x-Math.cos(c.h)*.12,c.y-Math.sin(c.h)*.12,.035+.06*c.v); }
       const a=Math.atan2(c.x,c.y), k=((Math.round((c.h+a)/(Math.PI/4))%8)+8)%8, nhap=Math.sin(now*2.1+c.p)*.006+Math.sin(now*(5+c.v*9)+c.p)*.004*c.v/.3; const o=VIT[c.nau][k]; dat(c.m,o,c.x,c.y,.140+nhap,.82,.656,1,dan.hien,Math.sin(now*1.7+c.p)*.012); dat(c.b,o,c.x,c.y,-.140-nhap,.82,-.60,1,dan.hien*.26); c.b.u.uMau.value.set(.62,.68,.58); }); }
   // ---- cò: đứng rình ở mép nước xa, lâu lâu vỗ cánh bay đi rồi bay về
