@@ -76,7 +76,7 @@ void main(){
   if(kn>.001){ m=mix(m,textureLod(tNet,un,uLodN).rgb,kn); am_=mix(am_,textureLod(tNetM,un,uLodN).r,kn); }
   float a=smoothstep(.06,.94,am_); float rr=ax.r*ax.r*6.*(1.+.20*rung.z);  // lá xa lật qua lại nên nắng lấp lánh
   vec3 lit=m*m*(uAmb+uSun*rr);
-  lit*=1.-.16*uRain; if(uDen>.01) lit+=m*m*vec3(1.,.86,.62)*uDen*1.5*exp(-dot(vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1),vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1))*1.9)*exp(-z*.085);
+  lit*=1.-.16*uRain; if(uDen>.01) lit+=m*m*vec3(1.,.86,.62)*uDen*1.5*exp(-dot(vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1),vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1))*1.9)*exp(-z*(uDen>1.?.034:.085));
   if(uGlow>.01){ float g=lamps(d,EYE); lit+=vec3(1.,.55,.18)*uGlow*(g*.75+exp(-pow(length(vec2(lon+.294,d.z/length(d.xy)-.004)/vec2(.13,.05)),2.))*.045*(.3+m.r*3.)*uNha); }
   lit=mix(uHz,lit,exp(-z*uHaze));
   vec3 bg; float t; if(d.z>0.) bg=sky(d); else bg=a<.995?water(d,t):vec3(0.);
@@ -105,7 +105,7 @@ void main(){ // mỗi chiếc lá: iB gốc, iD giữa + ngọn (lệch so với
   gl_Position=vec4(dot(d,uR)/dot(uR,uR),dot(d,uU)/dot(uU,uU),0.,dot(d,uF)); vN=gl_Position.xy/max(gl_Position.w,.01); vU=uv0+vec2(nghi.x/PI2,-nghi.y/LAT); vZ=r; vS=1.+clamp(lat_*.30,-.22,.34); }`;
 export const LA_F = `precision highp float; precision highp sampler2D; in vec2 vU,vN; in float vZ,vS; out vec4 o; uniform sampler2D tNet,tMain,tAux; uniform float uNet,uLodN,uLod,uHaze,uExp,uDen,uAsp,uRain; uniform vec3 uAmb,uSun,uHz; const float PI=3.14159265; ${TONE}
 void main(){ vec2 u2=vU; vec3 m=textureLod(tMain,u2,uLod).rgb; vec2 un=vec2((u2.x-.5)*2.+.5,1.-(-1.0821041+(1.-u2.y)*1.9198621+.66322512)/1.08210414); vec2 vm=min(un,1.-un); float kn=uNet*smoothstep(0.,.025,vm.x)*smoothstep(0.,.06,vm.y); if(kn>.001) m=mix(m,textureLod(tNet,un,uLodN).rgb,kn);
-  float ax=textureLod(tAux,u2,max(uLod-1.,0.)+1.).r; vec3 lit=m*m*(uAmb*(1.+(vS-1.)*.45)+uSun*ax*ax*6.*vS); lit*=1.-.16*uRain; if(uDen>.01) lit+=m*m*vec3(1.,.86,.62)*uDen*1.5*exp(-dot(vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1),vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1))*1.9)*exp(-vZ*.085);
+  float ax=textureLod(tAux,u2,max(uLod-1.,0.)+1.).r; vec3 lit=m*m*(uAmb*(1.+(vS-1.)*.45)+uSun*ax*ax*6.*vS); lit*=1.-.16*uRain; if(uDen>.01) lit+=m*m*vec3(1.,.86,.62)*uDen*1.5*exp(-dot(vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1),vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1))*1.9)*exp(-vZ*(uDen>1.?.034:.085));
   lit=mix(uHz,lit,exp(-vZ*uHaze)); vec3 c=lit*uExp; c*=1.-.20*pow(length(vN*vec2(.72,.80)),2.6); o=vec4(tone(c),1.); }`;
 
 // cần câu: ống tròn, da quét từ tre thật, có mặt nổi và lớp bóng

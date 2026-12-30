@@ -22,17 +22,50 @@ export const CAN = [
   {id:'tre',  ten:'Cần tre già',   gia:0,   xa:7.6, luc:1,   mau:[.84,.80,.76],  to:.92,   ta:'Cần nhà, cứng tay, với tới 7,6 m.'},
   {id:'truc', ten:'Cần trúc vàng', gia:220, xa:9.4, luc:1.18,mau:[1.28,1.18,.62],to:.86, ta:'Nhẹ và dẻo hơn, với tới 9,4 m.'},
   {id:'bong', ten:'Cần trúc đen',  gia:850, xa:11.4,luc:1.27,mau:[.36,.30,.27],  to:.9,  ta:'Dai, chịu cá trên 3 kg, với tới 11,4 m.'},
-  {id:'than', ten:'Cần tay carbon',gia:2400,xa:14,  luc:1.45, mau:[.20,.22,.26],  to:.7,  ta:'Khoẻ nhất chợ, với tới 14 m.',tron:1},
+  {id:'than', ten:'Cần tay carbon',gia:2400,xa:14,  luc:1.45, mau:[.20,.22,.26],  to:.7,  ta:'Khoẻ, nhẹ tay, với tới 14 m.',tron:1},
+  {id:'lau',  ten:'Cần lau hun khói',gia:5200,xa:15,luc:1.62,da:'tre',bac:6,ta:'Hun gác bếp ba năm. Dai, với tới 15 m.'},
+  {id:'mun',  ten:'Cần mun khảm đồng',gia:14500,xa:16,luc:1.82,da:'bong',bac:10,ta:'Trị cá trên 8 kg, với tới 16 m.'},
+  {id:'gia',  ten:'Cần son gia truyền',gia:42000,xa:17,luc:2.1,da:'truc',bac:15,ta:'Của thợ Sáu làm, cả miệt này có một cây. Với tới 17 m.'},
 ];
 export const DAY = [
   {id:0,ten:'Cước thường',gia:0,ben:1,nhat:1,ta:'Mảnh, cá không để ý. Trên 2 kg là phải dìu khéo.'},
   {id:1,ten:'Cước 0,30',gia:160,ben:1.15,nhat:.93,ta:'Bền hơn 15%, cá nhát hơn chút.'},
   {id:2,ten:'Dây dù',gia:520,ben:1.32,nhat:.82,ta:'Bền hơn 32%, nhưng cá thấy dây dễ né.'},
+  {id:3,ten:'Dây bện 8 sợi',gia:2600,ben:1.5,nhat:.90,bac:5,ta:'Bền gấp rưỡi mà mảnh hơn dây dù.'},
+  {id:4,ten:'Dây bện Nhật',gia:9800,ben:1.75,nhat:.98,bac:11,ta:'Bền hơn 75%, cá gần như không thấy.'},
 ];
 export const DO = {
   thinh:{ten:'Bịch thính',gia:30,ta:'Rắc quanh phao, cá kéo tới trong 90 giây.'},
   den:{ten:'Phao đèn',gia:90,ta:'Ban đêm nhìn rõ phao.'},
 };
+// ---- độ khó: luc = cá khoẻ hơn, them = cộng thêm cho cả cá nhỏ, hoi = cá lấy lại sức khi dây lỏng, doi = nhịp đổi hướng (nhỏ là nhanh),
+// khop = vạch trùng hướng rộng cỡ nào, cua = thời gian để giật, tro = hay giở trò, hat = phóng lên giũ lưỡi, xe = kéo gượng lúc cá lao được mấy giây thì rách miệng, dai = dai sức, tien = bán được giá hơn
+export const KHO = {
+  de: {ten:'Thong thả',luc:1,   them:0,  hoi:0,   doi:1,  khop:.95,cua:1,  tro:0,  hat:0,  xe:99,dai:1,gia:.20,tien:1,  ta:'Như hồi giờ. Giữ nút là chính.'},
+  vua:{ten:'Vừa tay',  luc:1.1,them:.05,hoi:.012,doi:.82,khop:.84,cua:.86,tro:.45,hat:.30,xe:1.2,dai:1.25,gia:.26,tien:1.2,ta:'Cá biết giở trò, phải buông đúng lúc. Bán được giá hơn 20%.'},
+  kho:{ten:'Cá khôn',  luc:1.45,them:.15,hoi:.020,doi:.66,khop:.72,cua:.74,tro:.75,hat:.50,xe:.88,dai:1.5,gia:.32,tien:1.5,ta:'Cá khoẻ, đổi hướng lẹ, phóng lên giũ lưỡi. Giá hơn 50%. Nên có cần trúc đen trở lên.'},
+  lao:{ten:'Lão làng', luc:1.85,them:.24,hoi:.030,doi:.54,khop:.62,cua:.62,tro:1,  hat:.70,xe:.75,dai:1.75,gia:.38,tien:2,  ta:'Sai một nhịp là mất cá. Giá gấp đôi. Phải có đồ xịn.'},
+};
+// trò của từng loài: lac = lắc đầu, quay = quay đầu chạy vô, gia = giả chết rồi bung, lan = chúi xuống bùn, bui = lao vô bụi
+export const TRO = {ro_dong:['bui','lac'],diec:['lac'],ro_phi:['lac','bui'],that_lat:['quay','lac'],tre:['lan','lac','lan'],me:['quay','gia'],chep:['gia','quay','lan'],chim_trang:['lac','quay'],loc:['bui','bui','gia'],tram_co:['gia','lan','quay']};
+export const THINH = [
+  {ten:'Bịch thính',gia:30,t:90,r:2.2,k:1.7,q:0,ta:'Rắc quanh phao, cá kéo tới trong 90 giây.'},
+  {ten:'Thính ủ men',gia:140,t:180,r:3,k:2,q:.18,ta:'Thơm lâu 3 phút, kéo cá lớn hơn.'},
+  {ten:'Thính gia truyền',gia:600,t:240,r:3.6,k:2.4,q:.38,bac:6,ta:'Thơm 4 phút. Mấy con trùm mới chịu lại gần.'},
+];
+export const XOC = [{ten:'Xô nhôm',gia:0,n:15},{ten:'Rọng tre',gia:900,n:30,ta:'Ngâm mé nước, chứa 30 con.'},{ten:'Rọng lưới lớn',gia:4200,n:80,bac:6,ta:'Chứa 80 con, khỏi chạy ra chợ hoài.'}];
+export const SAM = {
+  vit:{ten:'Mua thêm vịt',gia:[450,700,1000,1600,2400],ta:'Bơi theo bầy cho vui ao. Mỗi con mua thêm sáng nào cũng đẻ, trứng bán 12.000 đ.'},
+  den:{ten:'Đèn măng-xông',gia:2200,ta:'Đêm sáng rộng mặt nước, cá thấy ánh đèn bu lại, ăn siêng hơn.'},
+  giong:{ten:'Thả cá giống',gia:800,ta:'Chỗ đang ngồi có nhiều cá hơn, con nào cũng lớn hơn, trong hai ngày.'},
+};
+// thi câu: tổng ký trong 8 phút
+export const THI = {
+  xom: {ten:'Hội câu xóm',  phi:300,  giai:[900,500,300],     muc:[2.2,4.8],  bac:1, ta:'Sáu người trong xóm, ăn thua cho vui.'},
+  huyen:{ten:'Giải huyện',   phi:2000, giai:[7000,3500,2000],  muc:[6,11.5],   bac:5, ta:'Toàn dân câu có tiếng. Đừng ham cá nhỏ.'},
+  tinh:{ten:'Giải tỉnh',    phi:10000,giai:[38000,18000,10000],muc:[13,24],   bac:10,ta:'Cao thủ khắp miền Tây. Phải có đồ xịn với tay nghề.'},
+};
+export const DOITHI = ['Tư Lúa','Ba Khía','Hai Lưới','Út Mén','Chín Đìa','Sáu Rọng','Năm Vó','Bảy Lờ','Mười Đăng','Tám Ghe'];
 export const NGUOI = ['Bà Tư','Chú Bảy','Thím Năm','Ông Ngoại','Cô Út','Bác Ba'];
 export const MON = {ro_dong:'kho tộ',diec:'nấu canh rau răm',ro_phi:'chiên sả',that_lat:'quết chả',tre:'nướng mắm gừng',me:'kho riềng',chep:'nấu cháo',chim_trang:'hấp xì dầu',loc:'nướng trui',tram_co:'nấu lẩu'};
 // Trời theo giờ: amb = sáng trời, sun = nắng/trăng, hz = sương
@@ -69,11 +102,13 @@ export const LUOI = {
   nho:{ten:'Lưỡi nhỏ số 4', gia:40, nho:1.55,to:.50,sut:.75,q:-.05,ta:'Rô, diếc ngậm gọn, ăn lẹ. Gặp con lớn dễ sút.'},
   vua:{ten:'Lưỡi vừa số 7', gia:0,  nho:1,to:1,sut:1,q:0,ta:'Xài con nào cũng được.'},
   to: {ten:'Lưỡi lớn số 12',gia:95, nho:.35,to:1.55,sut:1.35,q:.12,ta:'Cá nhỏ ngậm không vô. Cá lớn dính là chắc.'},
+  thep:{ten:'Lưỡi thép rèn', gia:1800,nho:1.1,to:1.35,sut:1.6,q:.08,bac:7,ta:'Bén ngót, cá lớn cá nhỏ gì cũng dính, khó sút.'},
 };
 export const PHAO = {
   ong:  {ten:'Phao thường',    gia:0,  cua:1,   nhay:1,  ta:'Phao gỗ đầu đỏ.'},
   ngong:{ten:'Phao lông ngỗng',gia:120,cua:1.2, nhay:1.6,ta:'Nhạy, cá rỉa nhẹ cũng thấy, có thêm thời gian để giật.'},
   den:  {ten:'Phao đèn',       gia:90, cua:1,   nhay:1,  ta:'Đầu phao sáng, câu đêm mới thấy.'},
+  chuong:{ten:'Phao chuông',   gia:1500,cua:1.15,nhay:1.25,bac:4,ta:'Cá ngậm thiệt là chuông kêu leng keng, khỏi sợ ngó lơ.'},
 };
 export const TANG = [{ten:'Sát mặt',ta:'Lóc rình trên mặt'},{ten:'Lưng chừng',ta:'Rô, mè, chim, thát lát'},{ten:'Sát đáy',ta:'Trê, chép, diếc'}];
 // ---- "ông cụ": mỗi con chỉ một, phải đúng chỗ, đúng giờ, đúng trời, đúng mồi, đúng tầng nước
