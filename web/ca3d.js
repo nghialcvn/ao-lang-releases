@@ -37,7 +37,7 @@ export function taoCaTay(cha,mat,thu){
   return {u, an(){ than.visible=la.visible=false; },
     /** L: dài thân (m) lúc chụp, xg: chỗ tay đỡ, hai: hai tay đỡ; x,y,w,h,g: khung ảnh trên màn */
     dat(ten,anh,L,xg,hai,x,y,w,h,g,q,a=1){ const k=mo(ten); if(!anh.xong){ this.an(); return; } than.geometry=k.G; than.visible=la.visible=true; u.t.value=anh; u.uA.value=a; u.uTam.value=k.tam; u.uXg.value=xg; u.uDong.value=Math.min(1,(q.A+Math.abs(q.C))*1.6);
-      const W=Math.max(L*1.3,.4),cx=L*.56; u.uK.value.set(L,2*cx,W/2/.99,0); u.uCE.value.set(cx+.02,-.95,.30); u.uCF.value.set(cx,0,-.045).sub(u.uCE.value).normalize(); u.uCR.value.crossVectors(u.uCF.value,V3().set(0,0,1)).normalize(); u.uCU.value.crossVectors(u.uCR.value,u.uCF.value); q.xuong(u.uSp.value,hai?[.30,.66]:[xg-.09,xg+.09]);
+      const W=Math.max(L*1.3,.4),cx=L*.56; u.uK.value.set(L,2*cx,W/2/.99,0); u.uCE.value.set(cx+.02,-.95,.30); u.uCF.value.set(cx,0,-.045).sub(u.uCE.value).normalize(); u.uCR.value.crossVectors(u.uCF.value,V3().set(0,0,1)).normalize(); u.uCU.value.crossVectors(u.uCR.value,u.uCF.value); q.xuong(u.uSp.value,hai?[.22,.71]:[xg-Math.min(.25,.080/L),xg+Math.min(.25,.066/L)]);
       for(const m of[than,la]){ m.position.set(x,y,0); m.scale.set(w,h,1); m.rotation.z=g; } } }; }
 export function taoCa(cha,mat,thu,ph){
   const u={t:{value:null},uA:{value:1},uMau:{value:new THREE.Vector3(1,1,1)},uSp:{value:Array.from({length:NS},()=>new THREE.Vector4())},uTam:{value:0},uPh:{value:ph?1:0}};
