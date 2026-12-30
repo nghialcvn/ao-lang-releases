@@ -7,11 +7,11 @@ vec3 tone(vec3 c){ c=c*(1.+c*.12)/(1.+c*.42); c=pow(max(c,0.),vec3(1./2.2)); flo
 export const FRAG = `
 precision highp float; precision highp sampler2D;
 in vec2 vN; out vec4 o;
-uniform sampler2D tNet,tNetM; uniform float uNet,uLodN; uniform sampler2D tMain,tMask,tAux,tRef,tRaux,tNoise,tWave,tDepth;
+uniform sampler2D tNet,tNetM,tG0,tG1,tG2; uniform float uNet,uLodN; uniform sampler2D tMain,tMask,tAux,tRef,tRaux,tNoise,tWave,tDepth;
 uniform vec3 uF,uR,uU,uAmb,uSun,uHz,uZen,uHor,uSunDir,uCl;
 uniform float uGr,uT,uLod,uWind,uRain,uHaze,uGlow,uExp,uCloud,uNight,uDisc,uWave,uAsp,uDen;
 uniform vec4 uRip[14],uFish[4]; uniform vec3 uLamp; uniform vec4 uBait;
-const float PI=3.14159265,EYE=1.95,LA0=-1.0821041,LA1=.8377580,LR=1.0821041;
+const float PI=3.14159265,EYE=1.95,LA0=-1.0821041,LA1=.8377580,LR=1.0821041,TAM=.0076699;
 float h1(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 vec3 sky(vec3 d){
   float h=max(d.z,0.); vec3 c=mix(uHor,uZen,pow(h,.5));
@@ -56,17 +56,20 @@ ${TONE}
 void main(){
   vec3 d=normalize(uF+vN.x*uR+vN.y*uU); float lat=asin(d.z),lon=atan(d.x,d.y);
   vec2 uv=vec2(lon/(2.*PI)+.5,1.-(lat-LA0)/(LA1-LA0));
-  vec3 ax=textureLod(tAux,uv,max(uLod-1.,0.)+1.).rgb; float z=ax.b*ax.b*120.+.4;
-  float gu=textureLod(tNoise,vec2(lon*.9-uT*.035,lat*.5),2.).r-.5;
-  vec3 aw=textureLod(tAux,uv,4.5).rgb; float zw=aw.b*aw.b*120.+.9; float am=aw.g*uWind*(.55+2.2*max(gu,0.))*.022/zw; float ph=lon*22.+lat*13.; // độ xa lấy bản mờ để lá không bị gãy khúc
-  vec2 wv=vec2(sin(uT*1.7+ph)+.6*sin(uT*2.9+ph*2.3)+gu*5.,.5*sin(uT*2.1+ph*1.6))*am; wv=wv/(1.+abs(wv)*420.);
-  vec2 u2=uv+wv/vec2(2.*PI,LA1-LA0)*2.;
+  // gió: mỗi cây một gốc, một nhịp. Thân nghiêng theo chiều cao, tàu lá nhún quanh đọt, lá rung lăn tăn; nhà, cầu, cọc đứng im
+  vec3 g0=(texture(tG0,uv).rgb*255.-128.)/127.,g1=(texture(tG1,uv).rgb*255.-128.)/127.,g2=texture(tG2,uv).rgb; float g2x=(g2.x*255.-128.)/127.;
+  float gu=textureLod(tNoise,vec2(lon*.42-uT*.030,lat*.22+uT*.004),3.).r; gu=smoothstep(.28,.72,gu); float aw=min(uWind*(.30+1.15*gu),1.45);
+  vec2 s1=vec2(sin(uT*1.9),cos(uT*1.9)),s2=vec2(sin(uT*2.83),cos(uT*2.83)),s3=vec2(sin(uT*4.1),cos(uT*4.1)),s4=vec2(sin(uT*6.7),cos(uT*6.7));
+  float lx=g0.z*(.75*gu-.10)+.34*dot(g0.xy,s1)+.17*dot(g0.yx,s2)+.50*dot(g1.xy,s3)+.26*dot(g1.yx,s4), ly=.50*dot(vec2(g1.z,g2x),s3)+.26*dot(vec2(g2x,g1.z),s4);
+  vec2 fn=textureLod(tNoise,uv*vec2(2.,.61),1.).rg*13.; float fl=g2.y*aw; vec2 rl=vec2(sin(uT*7.3+fn.x),sin(uT*8.9+fn.y))*fl;
+  vec2 dd=vec2(lx,ly)*aw*TAM+rl*.00085; vec2 u2=uv+vec2(-dd.x/(2.*PI),dd.y/(LA1-LA0));
+  vec3 ax=textureLod(tAux,u2,max(uLod-1.,0.)+1.).rgb; float z=ax.b*ax.b*120.+.4;
   float am_=textureLod(tMask,u2,uLod).r; vec3 m=textureLod(tMain,u2,uLod).rgb;
   // lớp ảnh nét gấp đôi cho nửa phía trước (-90..90 độ, cao -38..24 độ)
   vec2 un=vec2((u2.x-.5)*2.+.5,1.-(LA0+(1.-u2.y)*(LA1-LA0)+.66322512)/1.08210414); vec2 vm=min(un,1.-un);
   float kn=uNet*smoothstep(0.,.025,vm.x)*smoothstep(0.,.06,vm.y);
   if(kn>.001){ m=mix(m,textureLod(tNet,un,uLodN).rgb,kn); am_=mix(am_,textureLod(tNetM,un,uLodN).r,kn); }
-  float a=smoothstep(.06,.94,am_); float rr=ax.r*ax.r*6.;
+  float a=smoothstep(.06,.94,am_); float rr=ax.r*ax.r*6.*(1.+.30*rl.x*rl.y+.16*rl.x);  // lá lật qua lại nên nắng lấp lánh
   vec3 lit=m*m*(uAmb+uSun*rr);
   lit*=1.-.16*uRain; if(uDen>.01) lit+=m*m*vec3(1.,.86,.62)*uDen*1.5*exp(-dot(vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1),vN*vec2(uAsp>1.?1.15:1.7,uAsp>1.?1.5:1.1))*1.9)*exp(-z*.085);
   if(uGlow>.01){ float g=lamps(d,EYE); lit+=vec3(1.,.55,.18)*uGlow*(g*.75+exp(-pow(length(vec2(lon+.294,d.z/length(d.xy)-.004)/vec2(.13,.05)),2.))*.045*(.3+m.r*3.)); }
