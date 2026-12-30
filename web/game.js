@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {VERT,FRAG,CAN_V,CAN_F,ANH_V,ANH_F,XO_V,XO_F,CX_V,CX_F,MUA_F} from './shader.js';
 import {CA,MOI,CAN,DAY,DO,NGUOI,MON,TROI,TAY,XO} from './data.js';
+import {KHUNG} from './khung.js';
 import {sfx,start as amBat,mute,ambience,huong,nghi as amNghi} from './sound.js';
 
 const $=id=>document.getElementById(id), rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, EYE=1.95;
@@ -43,11 +44,14 @@ const hemi=new THREE.HemisphereLight(0xffffff,0x555540,2), nang=new THREE.Direct
 const NS=72, T_=s=>(s/NS)**1.5, KDAY={tre:1,truc:.9,bong:.98,than:.8}; let canLoai=CAN[0];
 const SANG={uAmb:U.uAmb,uSun:U.uSun,uExp:U.uExp,uDen:U.uDen}, mat=(v,f,u,o={})=>new THREE.ShaderMaterial({glslVersion:THREE.GLSL3,vertexShader:v,fragmentShader:f,uniforms:{...SANG,...u},transparent:true,depthTest:false,depthWrite:false,side:THREE.DoubleSide,...o});
 const dai2=n=>{ const g=new THREE.BufferGeometry(),tv=[],ix=[]; for(let i=0;i<=n;i++){ tv.push(0,1-i/n,1,1-i/n); if(i<n){ const a=i*2; ix.push(a,a+1,a+2,a+2,a+1,a+3); } } g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((n+1)*6),3)); g.setAttribute('tv',new THREE.Float32BufferAttribute(tv,2)); g.setIndex(ix); return g; };
-const canG=dai2(NS), canM=mat(CAN_V,CAN_F,{tC:{value:blank},tX:{value:blank}}), can=new THREE.Mesh(canG,canM); can.frustumCulled=false; can.renderOrder=2; vat.add(can);
+// thân cần là ống tròn thật: phình ở đốt, gồ theo dây quấn, hơi gãy khúc ở đốt; da lấy từ ảnh quét tre
+const NC=20, canM=mat(CAN_V,CAN_F,{tC:{value:blank},tX:{value:blank},uNang:{value:new THREE.Vector3()}},{side:THREE.FrontSide}), can=new THREE.Mesh(new THREE.BufferGeometry(),canM); let canK=null;
+function dungCan(id){ if(canK&&canK.id===id) return; const k=KHUNG[id],n=k.v.length,g=new THREE.BufferGeometry(),tv=[],ix=[],m=NC+1; for(let i=0;i<n;i++) for(let j=0;j<=NC;j++) tv.push(j/NC,k.v[i]); for(let i=n-2;i>=0;i--) for(let j=0;j<NC;j++){ const a=i*m+j; ix.push(a,a+1,a+m,a+m,a+1,a+m+1); }
+  for(const t of['position','nor','tan']) g.setAttribute(t,new THREE.BufferAttribute(new Float32Array(n*m*3),3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('tv',new THREE.Float32BufferAttribute(tv,2)); g.setIndex(ix); can.geometry.dispose(); can.geometry=g; canK={id,n,s:k.v.map(v=>v**1.5),k:k.k,x:k.x.map(a=>a/1e3),y:k.y.map(a=>a/1e3),r:new Float32Array(n)}; } can.frustumCulled=false; can.renderOrder=2; vat.add(can);
 const ldr=new THREE.TextureLoader(), KHOANH={};
 /** nạp ảnh; nhom để khi đổi loài thì bỏ ảnh loài cũ cho nhẹ máy */
 function anhT(u,o={}){ if(KHOANH[u]) return KHOANH[u]; const t=ldr.load(u,()=>{ t.xong=true; },undefined,()=>{ delete KHOANH[u]; }); t.colorSpace=THREE.NoColorSpace; t.premultiplyAlpha=!o.dac; t.generateMipmaps=true; t.minFilter=THREE.LinearMipmapLinearFilter; t.anisotropy=o.ani||2; if(o.lat) t.flipY=false; return KHOANH[u]=t; }
-function mauCan(){ canLoai=CAN.find(c=>c.id===G.can); canM.uniforms.tC.value=anhT(`a/can_${G.can}.jpg`,{dac:1,lat:1,ani:8}); canM.uniforms.tX.value=anhT(`a/canx_${G.can}.jpg`,{dac:1,lat:1,ani:8}); }
+function mauCan(){ canLoai=CAN.find(c=>c.id===G.can); dungCan(G.can); canM.uniforms.tC.value=anhT(`a/can_${G.can}.jpg`,{dac:1,lat:1,ani:8}); canM.uniforms.tX.value=anhT(`a/canx_${G.can}.jpg`,{dac:1,lat:1,ani:8}); }
 const beCan=s=>((.0168*Math.pow(1-s,1.05)+.0026)*KDAY[canLoai.id])*1.66+.0011;
 
 // ---------- ảnh tay, cá (chụp sẵn) ----------
@@ -256,6 +260,7 @@ function botXo(){ for(let i=0;i<34;i++){ const b=botV[botI++%NB],a=rand(0,6.28),
 
 // ---------- vòng lặp ----------
 const _a=new THREE.Vector3(),_b=new THREE.Vector3(),_c=new THREE.Vector3(),_d=new THREE.Vector3(),TIP=new THREE.Vector3(),BASE=new THREE.Vector3(),LOAD=new THREE.Vector3(); const pts=Array.from({length:NS+1},()=>new THREE.Vector3());
+const COS=Array.from({length:NC+1},(_,j)=>Math.cos(j/NC*Math.PI*2)),SIN=Array.from({length:NC+1},(_,j)=>Math.sin(j/NC*Math.PI*2));
 function veCan(dt){ const ty=Math.tan(fov*Math.PI/360),tx=ty*cam.aspect,doc=cam.aspect<1; { const cat=CANH.includes(S.st)||S.nhinXo>0; S.cat=lerp(S.cat,cat?1:0,ez(dt,cat?9:5)); } BASE.set(doc?tx*.80:Math.min(tx*.62,ty*1.15),-ty*(1.16+S.cat*2.2),-1).multiplyScalar(.92);
   _b.set((doc?-.05:.05)*tx,Math.min(ty*.50,.30)-S.cat*1.3,-1).multiplyScalar(4.3); _b.sub(BASE); const L=_b.length(); _b.normalize(); S.vung=lerp(S.vung,S.vungT,ez(dt,S.st==='ngam'?6:13)); if(S.st==='bay'&&S.t>.32) S.vungT=lerp(S.vungT,.05,ez(dt,5)); if(TREN_NUOC.includes(S.st)) S.vungT=.06;
   if(S.st==='dau') S.vungT=-.10-.16*S.F.keo; if(S.st==='len') S.vungT=-.30;
@@ -264,7 +269,14 @@ function veCan(dt){ const ty=Math.tan(fov*Math.PI/360),tx=ty*cam.aspect,doc=cam.
   LOAD.set(0,-.10,0); const e=S.E; if(S.st==='dau'){ V3(e.x,e.y,-.1,_d); _d.sub(_a.copy(BASE).addScaledVector(_b,L)).normalize(); LOAD.copy(_d).multiplyScalar(.12+1.25*Math.min(1.15,S.F.T)); } else if(S.st==='len'){ LOAD.set(0,-.35-.5*Math.min(1.3,Math.sqrt(S.ca.kg)*.5),0); } else if(S.st==='ngam'||S.st==='bay') LOAD.addScaledVector(cam.up,clamp((S.vungT-S.vung)*-.7,-.5,.5));
   S.cong.lerp(LOAD,ez(dt,9)); const bd=S.cong.length();
   for(let i=0;i<=NS;i++){ const s=T_(i),p=pts[i]; p.copy(BASE).addScaledVector(_b,L*(s-.10*bd/L*s*s*s)).addScaledVector(S.cong,Math.pow(s,2.5)); }
-  TIP.copy(pts[NS]); const P=canG.attributes.position.array, px=Math.tan(fov*Math.PI/360)*2/(H*tl); let q=0; for(let i=0;i<=NS;i++){ _a.copy(pts[Math.min(NS,i+1)]).sub(pts[Math.max(0,i-1)]).normalize(); _d.copy(pts[i]).sub(cam.position); const xa=_d.length(); _d.normalize(); _c.crossVectors(_a,_d).normalize(); const r=Math.max(beCan(T_(i)),px*xa*1.5); for(const g of[-1,1]){ P[q++]=pts[i].x+_c.x*r*g; P[q++]=pts[i].y+_c.y*r*g; P[q++]=pts[i].z+_c.z*r*g; } } canG.attributes.position.needsUpdate=true; can.visible=S.cat<.98; }
+  TIP.copy(pts[NS]); can.visible=S.cat<.98; if(!can.visible) return;
+  // vỏ cần: từng vòng tròn dọc theo đường cong
+  const A=can.geometry.attributes,P=A.position.array,Q=A.nor.array,R=A.tan.array,K=canK,rr=K.r, px=ty*2/(H*tl),cx=cam.position.x,cy=cam.position.y,cz=cam.position.z; _d.setFromMatrixColumn(cam.matrixWorld,0); let q=0;
+  for(let i=0;i<K.n;i++){ const s=K.s[i],w=Math.pow(s,2.5),l=L*(s-.10*bd/L*s*s*s); const x=BASE.x+_b.x*l+S.cong.x*w,y=BASE.y+_b.y*l+S.cong.y*w,z=BASE.z+_b.z*l+S.cong.z*w; const r=rr[i]=Math.max(beCan(s)*K.k[i],px*Math.hypot(x-cx,y-cy,z-cz)*1.35);
+    _a.copy(_b).multiplyScalar(L*(1-.30*bd/L*s*s)).addScaledVector(S.cong,2.5*Math.pow(s,1.5)).normalize(); _c.copy(_d).addScaledVector(_a,-_d.dot(_a)).normalize(); const ex=_a.y*_c.z-_a.z*_c.y,ey=_a.z*_c.x-_a.x*_c.z,ez_=_a.x*_c.y-_a.y*_c.x;
+    const i0=Math.max(0,i-1),dr=i?clamp((r-rr[i0])/(L*(s-K.s[i0])+1e-5),-1.2,1.2):0, ox=K.x[i],oy=K.y[i];
+    for(let j=0;j<=NC;j++){ const c=COS[j],n=SIN[j],nx=_c.x*c+ex*n,ny=_c.y*c+ey*n,nz=_c.z*c+ez_*n; P[q]=x+nx*r+_c.x*ox+ex*oy; P[q+1]=y+ny*r+_c.y*ox+ey*oy; P[q+2]=z+nz*r+_c.z*ox+ez_*oy; Q[q]=nx-_a.x*dr; Q[q+1]=ny-_a.y*dr; Q[q+2]=nz-_a.z*dr; R[q]=_a.x; R[q+1]=_a.y; R[q+2]=_a.z; q+=3; } }
+  A.position.needsUpdate=A.nor.needsUpdate=A.tan.needsUpdate=true; const n=U.uSunDir.value; canM.uniforms.uNang.value.set(n.x,n.z,-n.y); }
 function vePhao(dt){ const e=S.E,st=S.st, tx=TIP.x,ty=-TIP.z,tz=TIP.y;
   if(TREO.includes(st)){ const L=1.25; const n=3,h=dt/n; for(let i=0;i<n;i++){ e.vz-=6.5*h; const k=1-1.6*h; e.vx*=k;e.vy*=k;e.vz*=k; e.vx+=Math.sin(now*1.1)*U.uWind.value*.10*h; e.x+=e.vx*h;e.y+=e.vy*h;e.z+=e.vz*h; const dx=e.x-tx,dy=e.y-ty,dz=e.z-tz,d=Math.hypot(dx,dy,dz)||1; if(d>L){ const m=(L-d)/d*Math.min(1,h*26+.05*(d>L*2?0:1)); e.x+=dx*m;e.y+=dy*m;e.z+=dz*m; const vr=(e.vx*dx+e.vy*dy+e.vz*dz)/d; if(vr>0){ e.vx-=vr*dx/d; e.vy-=vr*dy/d; e.vz-=vr*dz/d; } } } S.ng=lerp(S.ng,0,ez(dt,6)); }
   else if(st==='bay'){ if(!S.bz) S.bz=[e.x,e.y,e.z]; const t=clamp((S.t-.10)/.72,0,1); e.x=lerp(S.bz[0],S.px,t); e.y=lerp(S.bz[1],S.py,t); e.z=lerp(S.bz[2],0,t)+Math.sin(t*3.1416)*1.15; S.ng=t*2; if(t>=1) dap(); }

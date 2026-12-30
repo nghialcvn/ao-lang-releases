@@ -79,10 +79,15 @@ void main(){
   o=vec4(c,1.);
 }`;
 
-// cần câu: dải ảnh render thật, uốn theo đường cong của cần
-export const CAN_V = `in vec2 tv; out vec2 v; void main(){ v=tv; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`;
-export const CAN_F = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D tC,tX; uniform vec3 uAmb,uSun; uniform float uExp,uDen; ${TONE}
-void main(){ vec3 m=texture(tC,v).rgb; vec3 x=texture(tX,v).rgb; float a=smoothstep(.10,.90,x.g); if(a<.01) discard; m*=m; vec3 c=m*(uAmb+uSun*x.r*x.r*6.+vec3(1.,.86,.62)*uDen*.9); o=vec4(tone(c*uExp),a); }`;
+// cần câu: ống tròn, da quét từ tre thật, có mặt nổi và lớp bóng
+export const CAN_V = `in vec2 tv; in vec3 nor,tan; out vec2 v; out vec3 vN,vT,vP; void main(){ v=tv; vN=nor; vT=tan; vP=position; gl_Position=projectionMatrix*viewMatrix*vec4(position,1.); }`;
+export const CAN_F = `precision highp float; in vec2 v; in vec3 vN,vT,vP; out vec4 o; uniform sampler2D tC,tX; uniform vec3 uAmb,uSun,uNang; uniform float uExp,uDen; ${TONE}
+void main(){ vec3 m=texture(tC,v).rgb; m*=m; vec3 x=texture(tX,v).rgb; vec3 T=normalize(vT),n0=normalize(vN),B=normalize(cross(T,n0)); vec2 g=(.5-x.xy)/.30; vec3 N=normalize(n0-B*g.x-T*g.y); float bo=x.z;
+  vec3 V=normalize(cameraPosition-vP); float nv=clamp(dot(N,V),0.,1.),up=N.y*.5+.5,nl=max(dot(N,uNang),0.);
+  vec3 troi=uAmb*mix(vec3(.30,.31,.24),vec3(1.22,1.24,1.30),up*up*(3.-2.*up)); vec3 c=m*(troi+uSun*nl*1.0+vec3(1.,.86,.62)*uDen*.85*nv*nv);
+  vec3 R=reflect(-V,N),Hh=normalize(V+uNang); float F=.035+.55*pow(1.-nv,5.),s=mix(6.,90.,bo*bo),dv=pow(nv,mix(8.,70.,bo));
+  c+=bo*(uAmb*vec3(.95,1.,1.08)*smoothstep(-.25+.2*bo,.75,R.y)*F*2.2+uSun*pow(max(dot(N,Hh),0.),s)*(.04+.10*bo)*step(.0,nl)*min(1.,nl*6.)+vec3(1.,.86,.62)*uDen*dv*.07);
+  o=vec4(tone(c*uExp),1.); }`;
 // ảnh tay, cá, xô: chụp dưới trời sáng, đổi sáng theo giờ
 export const ANH_V = `out vec2 v; uniform vec4 uBe; uniform float uBx; void main(){ v=uv; vec3 p=position; float q=p.x+.5-uBx; float b=q>0.?uBe.x*q*q*1.9:uBe.y*q*q*2.2; p.y+=b*uBe.z; p.x-=sign(q)*abs(b)*.25; gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.); }`;
 export const ANH_F = `precision highp float; in vec2 v; out vec4 o; uniform sampler2D t; uniform vec3 uAmb,uSun; uniform float uExp,uDen,uA; uniform vec4 uO; ${TONE}

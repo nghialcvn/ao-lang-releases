@@ -1,5 +1,5 @@
 CÂY CỎ, ĐẤT, VỎ CÂY, VÁN GỖ, TƯỜNG VỮA (quét từ ảnh chụp thật, CC0)
-Poly Haven, https://polyhaven.com : grass_medium_01, grass_medium_02, grass_bermuda_01, nettle_plant, weed_plant_02, dandelion_01, celandine_01, fern_02, searsia_lucida, brown_mud_02, brown_mud_dry, dirt, grass_path_2, forrest_ground_01, leafy_grass, bark_willow, bark_platanus, dark_wooden_planks, grey_plaster_02
+Poly Haven, https://polyhaven.com : grass_medium_01, grass_medium_02, grass_bermuda_01, nettle_plant, weed_plant_02, dandelion_01, celandine_01, fern_02, searsia_lucida, brown_mud_02, brown_mud_dry, dirt, grass_path_2, forrest_ground_01, leafy_grass, bark_willow, bark_platanus, bamboo_wall (da và đốt của ba cây cần tre, trúc), dark_wooden_planks, grey_plaster_02
 ambientCG, https://ambientcg.com : LeafSet003, LeafSet022, LeafSet023, LeafSet024, Foliage001
 Lấy qua bản lưu https://github.com/zuujis-cc0
 
