@@ -23,7 +23,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 </head>
 <body>
 <div id="san" class="doc">
-<canvas id="cv" aria-label="Ao cá"></canvas>
+<button class="hud" id="compare">Phao · 05</button><canvas id="cv" aria-label="Ao cá"></canvas>
 
 <style>
 #mo{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:clamp(18px,6cqmin,60px);z-index:9;background:linear-gradient(200deg,rgba(20,24,14,0) 25%,rgba(20,24,14,.82));transition:opacity .7s}#mo.dang{background:#20261a}#mo.di{opacity:0;pointer-events:none}
@@ -33,8 +33,20 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 .nut{min-height:48px;padding:0 22px;border-radius:12px;background:var(--phao);color:#fff;font-weight:700;font-size:16px}.nut:active{transform:translateY(1px);filter:brightness(.92)}.nut.phu{background:rgba(247,238,216,.13);color:var(--kem)}.nut.on{background:var(--kem);color:#25291a}.nut:disabled{opacity:.42;cursor:default}
 </style>
 <div id="mo" class="dang">
-  <h1>Ao Làng</h1>
-  <p>Một cây cần tre, cái ao sau nhà, và mấy con cá khôn hơn mình tưởng.</p>
+  <style>
+#mo{background:linear-gradient(0deg,#0c201df2,transparent 76%)}#mo h1{color:#fff7d9}
+#mo p{max-width:39ch;font-size:14px;margin:7px 0 15px}
+#mo .label{font-size:11px;letter-spacing:2.5px;font-weight:700;color:#ffe597;margin-bottom:6px}
+#opts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+#opts button,#compare{padding:9px 10px;border-radius:24px;border:1px solid #fff6;background:#112822bb;font-size:13px;font-weight:600}
+#opts .sel{background:#ffe49c;color:#2e3223;border-color:transparent}
+#compare{top:67px;right:12px;z-index:5;font-size:12px}
+#san:not(.choi) #compare{display:none}
+#vao button{min-height:55px}#vao button:first-child{background:#c7512a}
+@container(max-height:440px){#mo{padding:16px 24px}#mo h1{font-size:54px}#mo p{margin:4px 0 10px;max-width:60ch}#opts{margin-bottom:10px}}
+</style><div class="label">AO QUÊ &nbsp; / &nbsp; BẢN 19</div><h1>Ao Làng</h1>
+  <p>Chọn buổi câu rồi thử sức với cá chép, cá lóc và cá trắm. Chạm Phao để so sánh hai dáng phao. Chọn Đêm để thử phao đèn.</p>
+<div id="opts"><button class="sel">Sớm mai</button><button>Mưa chiều</button><button>Hoàng hôn</button><button>Đêm</button></div>
   <div id="taibox"><div id="thanh"><i></i></div><div id="tai">Đang mở cảnh ao</div></div>
   <div id="vao" hidden><button data-h="doc"><svg class="i"><use href="#i-doc"/></svg><span>Chơi màn dọc<small>cầm một tay là câu được</small></span></button><button data-h="ngang"><svg class="i"><use href="#i-ngang"/></svg><span>Chơi màn ngang<small>nhìn rộng cả bờ ao</small></span></button></div>
 </div>
@@ -117,7 +129,7 @@ svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stro
 <symbol id="i-doc" viewBox="0 0 24 24"><rect x="7" y="2.500" width="10" height="19" rx="2.200"/><path d="M11 18.500h2"/></symbol>
 <symbol id="i-ngang" viewBox="0 0 24 24"><rect x="2.500" y="7" width="19" height="10" rx="2.200"/><path d="M18.500 11v2"/></symbol>
 </defs></svg>
-<script>window.__ver=15</script>
+<script>window.__ver=19</script>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
 <script type="module" src="game.js"></script>
 </body>

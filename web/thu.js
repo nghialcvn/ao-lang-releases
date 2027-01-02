@@ -18,7 +18,13 @@ export function taoThu(g){ const {vat,anhM,anhT,ban,gon,toe,sfx}=g; const T=()=>
     const L=VT[0]; dan.cho-=dt; if(xa(L.x-dan.dich[0],L.y-dan.dich[1])<.8||dan.cho<0){ dan.dich=timDich(L.x,L.y)||[L.x,L.y]; dan.cho=R(14,34); dan.nghi=R(7,18); } dan.nghi=Math.max(0,(dan.nghi||0)-dt);
     VT.forEach((c,i)=>{ const lan=['gup','chong','ria','nuot'].includes(c.v3.hv); if((c.ot=(c.ot||0)-dt)<0){ c.ot=R(5,13); c.ox=-R(.45,.95)-.38*i; c.oy=R(-.95,.95); } // mỗi con một chỗ trong đàn, lâu lâu đổi
       const L0=VT[0], ch=Math.cos(L0.h),sh=Math.sin(L0.h), tx=i?L0.x+ch*c.ox-sh*c.oy:dan.dich[0], ty=i?L0.y+sh*c.ox+ch*c.oy:dan.dich[1]; const d=xa(tx-c.x,ty-c.y); let muc=lan?0:i?cl((d-.35)*.42,0,.42):dan.nghi>0?0:.24; let w=Math.atan2(ty-c.y,tx-c.x);
-      const ro=(g,l)=>thoang(c.x+Math.cos(g)*l,c.y+Math.sin(g)*l,.3); if(muc>.03&&!ro(c.h,.8)){ for(const g of[.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.1]) if(ro(w+g,.8)){ w+=g; break; } muc=Math.min(muc,.14); } const e=Math.atan2(Math.sin(w-c.h),Math.cos(w-c.h)); for(const k of VT) if(k!==c){ const s=xa(k.x-c.x,k.y-c.y); if(s<.62&&s>.001){ const z=(.62-s)*dt*.55; const ax=c.x+(c.x-k.x)/s*z,ay=c.y+(c.y-k.y)/s*z; if(thoang(ax,ay,.25)){ c.x=ax; c.y=ay; } } } if(muc>.03) c.h+=cl(e,-1,1)*dt*1.15; else c.h+=Math.sin(now*.3+c.p)*dt*.10; c.v+=(muc-c.v)*(1-Math.exp(-dt*1.6)); { const px=c.x+Math.cos(c.h)*c.v*dt,py=c.y+Math.sin(c.h)*c.v*dt; if(thoang(px,py,.25)||!thoang(c.x,c.y,.25)){ c.x=px; c.y=py; } else c.v*=.8; }
+      const panic=(c.escape||0)>0;
+      if(panic){
+        c.escape=Math.max(0,c.escape-dt);
+        w=c.run;
+        muc=(.88+.31*Math.min(1,c.escape))*cl(c.escape/.72,0,1);
+      }
+      const ro=(g,l)=>thoang(c.x+Math.cos(g)*l,c.y+Math.sin(g)*l,.3); if(panic&&!ro(w,.83)){for(const turn of [.52,-.52,1,-1,1.55,-1.55,2,-2,3.14])if(ro(w+turn,.83)){w+=turn;c.run=w;break;}}else if(!panic&&muc>.03&&!ro(c.h,.8)){ for(const g of[.5,-.5,1,-1,1.6,-1.6,2.3,-2.3,3.1]) if(ro(w+g,.8)){ w+=g; break; } muc=Math.min(muc,.14); } const e=Math.atan2(Math.sin(w-c.h),Math.cos(w-c.h)); for(const k of VT) if(k!==c){ const s=xa(k.x-c.x,k.y-c.y); if(s<.62&&s>.001){ const z=(.62-s)*dt*.55; const ax=c.x+(c.x-k.x)/s*z,ay=c.y+(c.y-k.y)/s*z; if(thoang(ax,ay,.25)){ c.x=ax; c.y=ay; } } } if(muc>.03) c.h+=cl(e,-1,1)*dt*(panic?5.7:1.15); else c.h+=Math.sin(now*.3+c.p)*dt*.10; if(panic)muc*=cl(1.28-Math.abs(e)*.62,.08,1);c.v+=(muc-c.v)*(1-Math.exp(-dt*(panic?5.2:1.6))); { const px=c.x+Math.cos(c.h)*c.v*dt,py=c.y+Math.sin(c.h)*c.v*dt; if(thoang(px,py,.25)||!thoang(c.x,c.y,.25)){ c.x=px; c.y=py; } else c.v*=.8; }
       c.g-=dt*(c.v*2.2+.10); if(c.g<0&&dan.hien>.5){ c.g=1; gon(c.x-Math.cos(c.h)*.12,c.y-Math.sin(c.h)*.12,.035+.06*c.v); }
       const V=c.v3, dl=Math.atan2(Math.sin(c.h-c.q),Math.cos(c.h-c.q))/Math.max(dt,.001); c.q=c.h; c.ql=(c.ql||0)+(dl-(c.ql||0))*(1-Math.exp(-dt*4)); if(dan.hien>.02) V.buoc(dt,c.v,c.ql,dan.nghi>0||c.v<.09,k=>{ const hx=c.x+Math.cos(c.h)*.27,hy=c.y+Math.sin(c.h)*.27; if(k==='xuong'){ gon(hx,hy,.11); toe(hx,hy,.10); } if(k==='sui') gon(hx+R(-.06,.06),hy+R(-.06,.06),.045); if(k==='len'){ gon(hx,hy,.07); toe(hx,hy,.07); } });
       V.dat(anhT('a/vit.webp'),c.x,c.y,c.h,Math.sin(now*2.1+c.p)*.004,dan.hien); }); }
@@ -45,4 +51,19 @@ export function taoThu(g){ const {vat,anhM,anhT,ban,gon,toe,sfx}=g; const T=()=>
   function phong(dt,l){ keCa-=dt; if(ca.k<0&&keCa<0){ keCa=R(16,42); const p=timNuoc(6,14,1,.5); if(p){ Object.assign(ca,{k:0,x:p[0],y:p[1],l:l(),s:R(.22,.42),d:Math.random()<.5?1:-1}); anhT(`ca/s_${ca.l}.webp`); gon(p[0],p[1],.10); toe(p[0],p[1],.35); sfx.splash(.45,xa(p[0],p[1]),Math.atan2(p[0],p[1])); } }
     if(ca.k<0){ ca.m.visible=false; return; } ca.k+=dt/.72; const k=ca.k,t=anhT(`ca/s_${ca.l}.webp`); if(k>=1){ ca.k=-1; ca.m.visible=false; const x=ca.x+ca.d*.75; toe(x,ca.y,.6); gon(x,ca.y,.22); sfx.splash(.6,xa(x,ca.y),Math.atan2(x,ca.y)); return; }
     const m=ca.m; m.visible=!!t.xong; m.u.t.value=t; m.u.uO.value.set(ca.d>0?1:0,0,ca.d>0?-1:1,1); const x=ca.x+ca.d*.75*k,z=1.9*k*(1-k)*1.15-.05; m.position.set(x,z,-ca.y); m.scale.set(1.36*ca.s,1.36*ca.s*.56,1); m.rotation.set(0,-Math.atan2(x,ca.y),ca.d*(.95-1.9*k),'YXZ'); m.u.uA.value=1; m.u.uBx.value=.5; m.u.uBe.value.set(Math.sin(k*22)*.25,Math.sin(k*22)*.12,1,0); }
-  return { soVit(n){ n=Math.min(MAUV.length,n); while(VT.length>n){ const c=VT.pop(); c.v3.an(); } while(VT.length<n){ const L=VT[0],c=vitMoi(MAUV[VT.length]); c.x=L.x-.4*VT.length*.5; c.y=L.y+.3; c.h=L.h; VT.push(c); } }, ve(dt,now,o){ vit(dt,now,o.dem,o.mua); coT(dt,now,o.dem,o.mua,o.st); chuon(dt,now,o.dem,o.mua,o.st,o.tip); phong(dt,o.loai); }, doiCho(){ bo=null; dan.dich=null; co.st='cho'; co.t=R(2,5); bay.forEach(c=>c.on=0); cc.st='xa'; cc.t=R(5,10); keCa=R(8,16); keBay=R(8,18); }, co,dan,VT,cc,ca,bay, ep(k){ if(k==='bay') keBay=0; if(k==='ca') keCa=0; if(k==='cc') cc.t=0; if(k==='co') co.t=0; } }; }
+  const hover11=tam(1);
+  return {scatter(x,y){
+    if(dan.hien<.05)return;
+    for(let i=0;i<VT.length;i++){
+      const c=VT[i],dist=xa(c.x-x,c.y-y);if(dist>2.65)continue;
+      const out=dist<.05?c.h:Math.atan2(c.y-y,c.x-x);
+      c.escape=2.35+.55*Math.cos(i*2.2)+.48*(1-dist/2.65);
+      c.run=out+.36*Math.sin(c.p+2*i);
+      c.v3.hv='boi';c.v3.k=0;c.v3.t=c.escape+.6;c.v3.moi=0;
+    }
+  },perch11(t,day){
+    const u=t%18,flight=cl((u-6.5)/3,0,1),rise=Math.sin(flight*3.14159);
+    const fade=cl((day-.52)*3,0,1)*cl((9.5-u)*2,0,1)*cl(u*2,0,1);
+    const x=-1.31+rise*.36+flight*.60,y=4.36+flight*.65,z=.049+.005*Math.sin(t*2)+rise*.38+flight*.22;
+    dat(hover11,u<6.5?CC[0]:CC[2+Math.floor(t*34)%2],x,y,z,.23,.184,-1,fade,.07+.05*Math.sin(t*2));
+  }, soVit(n){ n=Math.min(MAUV.length,n); while(VT.length>n){ const c=VT.pop(); c.v3.an(); } while(VT.length<n){ const L=VT[0],c=vitMoi(MAUV[VT.length]); c.x=L.x-.4*VT.length*.5; c.y=L.y+.3; c.h=L.h; VT.push(c); } }, ve(dt,now,o){ vit(dt,now,o.dem,o.mua); coT(dt,now,o.dem,o.mua,o.st); chuon(dt,now,o.dem,o.mua,o.st,o.tip); phong(dt,o.loai); }, doiCho(){ bo=null; dan.dich=null; co.st='cho'; co.t=R(2,5); bay.forEach(c=>c.on=0); cc.st='xa'; cc.t=R(5,10); keCa=R(8,16); keBay=R(8,18); }, co,dan,VT,cc,ca,bay, ep(k){ if(k==='bay') keBay=0; if(k==='ca') keCa=0; if(k==='cc') cc.t=0; if(k==='co') co.t=0; } }; }
